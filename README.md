@@ -4,7 +4,7 @@
 
 Compare two price lists by SKU, even if the rows are in a different order. Find price changes, new products and missing items. Review duplicates against the original row numbers and export the filtered results to Excel.
 
-**[Download the offline app](https://github.com/jx57459-cyber/quote-diff/releases/latest/download/quote-diff.html)** · [Releases](https://github.com/jx57459-cyber/quote-diff/releases) · [Report an issue](https://github.com/jx57459-cyber/quote-diff/issues)
+**[Download the offline app](https://github.com/imthebestx/quote-diff/releases/latest/download/quote-diff.html)** · [Releases](https://github.com/imthebestx/quote-diff/releases) · [Report an issue](https://github.com/imthebestx/quote-diff/issues)
 
 Open one HTML file in Chrome or Edge. No account, Excel installation, server, analytics or AI service is required. Files stay in your browser and are cleared on reload.
 
@@ -75,7 +75,7 @@ When reporting issues, include your browser version, steps and fictional sample 
 
 把供应商上月和本月的价目表拖进浏览器，按货号找出涨价、降价、新增和缺失的商品。行序可以不同，重复货号会保留原始行号，留给你确认。
 
-**[下载单文件版](https://github.com/jx57459-cyber/quote-diff/releases/latest/download/quote-diff.html)**　·　[查看版本](https://github.com/jx57459-cyber/quote-diff/releases)　·　[反馈问题](https://github.com/jx57459-cyber/quote-diff/issues)
+**[下载单文件版](https://github.com/imthebestx/quote-diff/releases/latest/download/quote-diff.html)**　·　[查看版本](https://github.com/imthebestx/quote-diff/releases)　·　[反馈问题](https://github.com/imthebestx/quote-diff/issues)
 
 无需注册、联网或安装 Excel。没有模型、API、埋点或后台服务。文件在当前浏览器内处理，刷新即清空。
 
