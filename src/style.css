@@ -38,7 +38,9 @@ p,small{color:var(--muted);font-size:13px}
 .intro p{font-size:14px;margin-top:3px}
 #sources,#maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;position:relative}
 .source,.sheet,#maps,#empty{background:white;border:1px solid var(--line);border-radius:14px;min-width:0}
-.source{padding:18px 23px;box-shadow:0 2px 3px #23433804}
+.source{padding:18px 23px;box-shadow:0 2px 3px #23433804;cursor:pointer}
+.source:hover,.source:focus-within{border-color:#90b8ae}
+.source[aria-busy=true]{cursor:progress;border-color:var(--green)}
 .source.drag{background:#e7f6ef;border-color:var(--green)}
 .source .row{gap:13px}
 .source strong{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px}
@@ -67,6 +69,7 @@ p,small{color:var(--muted);font-size:13px}
 #message{padding:12px 16px;margin:12px 0;background:#fff1d9;color:#814a07;border-radius:7px}
 #result{margin-top:25px;border-top:1px solid var(--line);padding-top:22px}
 #export{color:var(--green);font-weight:600}
+#exportCount:not(:empty){margin-inline-start:5px}
 #stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0 18px}
 .s0{--tone:#b33a33;--soft:#ffefec}
 .s1{--tone:#087850;--soft:#e6f6ed}
@@ -82,6 +85,7 @@ p,small{color:var(--muted);font-size:13px}
 .sheet{overflow:hidden}
 .search,.pages{padding:13px 17px;gap:6px}
 .search .plain{color:var(--muted);white-space:nowrap}
+.search #resetFilters{color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .search .active{background:#e2f3eb;color:var(--green)}
 .find{border:1px solid var(--line);padding:8px 10px;border-radius:8px;margin-inline-start:auto;color:#66817a}
 .find input{border:none;outline:none;min-width:0;width:202px;background:none}
@@ -114,7 +118,6 @@ dialog li,dialog p{margin-bottom:13px}
 #maps>div{min-width:0}
 #maps label{overflow-wrap:anywhere;gap:6px}
 .config label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.source .body strong{cursor:pointer}
 @media(max-width:970px){
   .local{margin-inline-start:auto}
   .hideSmall{display:none}

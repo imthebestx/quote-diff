@@ -52,12 +52,23 @@ function renderWarning(){
   if(values.fields)values.fields=listText(values.fields);
   if(values.side!=null)values.side=side(values.side);
   if(values.error)values.error=t(values.error);
-  $('message').textContent=warning?t(warning.key,values):'';
+  $('message').textContent=warning?t(warning.key,values)+(values.kept?' '+t('kept'):''):'';
   $('message').hidden=!warning;
+}
+function updateActions(){
+  const busy=loading.some(Boolean),missing=slots.indexOf(null);
+  $('run').disabled=busy;
+  $('swap').disabled=busy||!slots.some(Boolean);
+  $('export').disabled=busy||!shown.length;
+  if(!$('empty').hidden){
+    $('examples').hidden=busy||slots.some(Boolean);
+    $('empty').querySelector('span').textContent=busy?t('loading'):
+      missing<0?t('ready'):slots.some(Boolean)?t('nextFile',{side:side(missing)}):t('empty');
+  }
 }
 function invalidate() {
   $('result').hidden=true;$('empty').hidden=false;
-  results=[];shown=[];$('list').replaceChildren();warn();
+  results=[];shown=[];$('list').replaceChildren();warn();updateActions();
 }
 function toggleMap(on){
   $('maps').hidden=!on;
@@ -88,7 +99,8 @@ function form(i){
 function renderSource(i){
   const s=slots[i],id=parts[i];
   $(id+'Title').textContent=side(i);
-  $(id+'Name').textContent=s?s.name:t(loading[i]?'loading':'choose');
+  $(id).setAttribute('aria-busy',String(loading[i]));
+  $(id+'Name').textContent=loading[i]?t('loading'):s?s.name:t('choose');
   $(id+'Name').title=$(id+'Name').textContent;
   $(id+'Pick').textContent=t(s?'replace':'pick');
   $(id+'Pick').setAttribute('aria-label',$(id+'Pick').textContent+' · '+side(i));
@@ -109,16 +121,20 @@ function renderSource(i){
 }
 function refresh(){
   for(let i=0;i<2;i++) {renderSource(i);form(i)}
+  updateActions();
 }
 for(const [i,id] of parts.entries()){
   const card=$(id);
   card.innerHTML='<div class="row"><div class="box"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg></div><div class="body"><small id="'+id+'Title"></small><strong dir="auto" id="'+id+'Name"></strong></div><button class="pick" id="'+id+'Pick"></button></div><div class="summary" id="'+id+'Info"></div><input type="file" accept=".xlsx,.csv,.tsv" hidden>';
   const input=card.querySelector('input');
-  $(id+'Pick').onclick=()=>input.click();
-  $(id+'Name').onclick=()=>input.click();
+  card.onclick=e=>{
+    // The native button still supports keyboard use. Do not intercept sheet selection.
+    if(e.target.closest('select,input,option')||loading[i])return;
+    input.click();
+  };
   input.onchange=()=>{const f=input.files[0];input.value='';if(f)readFile(i,f)};
   card.ondragover=e=>{e.preventDefault();card.classList.add('drag')};
-  card.ondragleave=()=>card.classList.remove('drag');
+  card.ondragleave=e=>{if(!card.contains(e.relatedTarget))card.classList.remove('drag')};
   card.ondrop=e=>{
     e.preventDefault();card.classList.remove('drag');
     if(e.dataTransfer.files.length===1) readFile(i,e.dataTransfer.files[0]);
@@ -126,12 +142,12 @@ for(const [i,id] of parts.entries()){
   };
 }
 function readFile(i,f) {
-  if(slots.some(s=>s?.demo)) reset(false);
   load(i,f.name,Book.open(f),0,false);
 }
 async function load(i,name,bookPromise,sheetIndex,demo) {
   const version=++versions[i];
-  invalidate();loading[i]=true;slots[i]=null;renderSource(i);form(i);
+  // Keep the last comparison intact until the replacement is readable.
+  loading[i]=true;renderSource(i);updateActions();
   try{
     const book=await bookPromise;
     const rows=await book.sheet(sheetIndex);
@@ -139,15 +155,22 @@ async function load(i,name,bookPromise,sheetIndex,demo) {
     // Keep the sheet selector available even for a blank first sheet.
     if(!rows.length)rows.push({line:1,cells:[]});
     const start=Quote.detect(rows),cols=Quote.columns(rows[start].cells);
+    // Only discard demo rows on success. The other file may still be loading.
+    if(slots[1-i]?.demo){
+      slots[1-i]=null;
+      $('mode').value='id';toggleMap(false);
+      renderSource(1-i);form(1-i);
+    }
     slots[i]={name,book,rows,sheetIndex,cols,start,demo};
+    invalidate();
     if(cols.id<0||cols.price<0||start===rows.length-1){
       toggleMap(true);warn('checkMap');
     }
   }catch(e){
     if(version!==versions[i])return;
-    warn('importError',{side:i,error:e.message});
+    warn('importError',{side:i,error:e.message,kept:!!slots[i]});
   }
-  loading[i]=false;renderSource(i);form(i);
+  loading[i]=false;renderSource(i);form(i);updateActions();
 }
 function reset(demo){
   invalidate();toggleMap(false);$('mode').value='id';
@@ -172,9 +195,8 @@ function run(){
     if(mismatched.length) warn('partial',{fields:mismatched});
     if(results.every(r=>r.kind===2||r.kind===3||r.kind===4))warn('noPairs');
     $('result').hidden=false;$('empty').hidden=true;
-    $('query').value='';$('order').value='status';filter=-1;
     renderStats();
-    applyFilter();
+    resetFilters();
   }catch(e){toggleMap(true);warn(e.message)}
 }
 function renderStats(){
@@ -183,6 +205,10 @@ function renderStats(){
     results.forEach(r=>counts[r.kind]++);
     $('stats').innerHTML=Quote.kinds.map((k,i)=>'<button class="s'+i+'"><span><i></i>'+esc(t(k))+'</span><strong>'+fmt(counts[i])+'</strong></button>').join('');
     Array.from($('stats').children).forEach((b,i)=>b.onclick=()=>{filter=filter===i?-1:i;applyFilter()});
+}
+function resetFilters(){
+  $('query').value='';$('order').value='status';filter=-1;
+  applyFilter();
 }
 function applyFilter(keepPage=false){
   const q=$('query').value.trim().toLowerCase(),order=$('order').value;
@@ -198,7 +224,9 @@ function applyFilter(keepPage=false){
     const active=(i<6?i:i===6?-1:-2)===filter;
     b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
   }
-  $('export').disabled=!shown.length;
+  $('resetFilters').hidden=filter===-1&&!$('query').value&&order==='status';
+  $('exportCount').textContent=filter!==-1||q?'('+fmt(shown.length)+')':'';
+  updateActions();
   page=keepPage===true?Math.max(0,Math.min(page,Math.ceil(shown.length/limit)-1)):0;
   paint();
 }
@@ -240,13 +268,20 @@ $('export').onclick=()=>{
 };
 $('all').onclick=()=>{filter=-1;applyFilter()};
 $('only').onclick=()=>{filter=-2;applyFilter()};
+$('resetFilters').onclick=()=>{resetFilters();$('query').focus({preventScroll:true})};
 $('query').oninput=applyFilter;$('order').onchange=applyFilter;
 $('prev').onclick=()=>{page--;paint()};$('next').onclick=()=>{page++;paint()};
 $('mapping').onclick=()=>toggleMap($('maps').hidden);
 $('mode').onchange=()=>{invalidate();if($('mode').value==='spec')toggleMap(true)};
 $('sample').onclick=()=>reset(true);$('clear').onclick=()=>reset(false);
 $('swap').onclick=()=>{versions[0]++;versions[1]++;loading.fill(false);slots.reverse();invalidate();refresh();if(slots.every(Boolean))run()};
-$('run').onclick=run;
+$('run').onclick=()=>{
+  run();
+  if(!$('result').hidden){
+    const target=$('message').hidden?$('result'):$('message');
+    if($('list').getBoundingClientRect().top>innerHeight-80)target.scrollIntoView({block:'start'});
+  }
+};
 $('help').onclick=$('examples').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
 $('oldExample').onclick=()=>save(samples()[0],side(0),t('oldSample'));
