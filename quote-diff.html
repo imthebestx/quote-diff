@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>Quote Diff · 报价对比</title>
+<title>Quote Diff · Compare price lists</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#172f2b;--muted:#617370;--green:#066957;--line:#dce4e1;--bg:#f4f7f6;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}
 body,h1,h2,p{margin:0}
@@ -16,17 +16,28 @@ button:hover,select:hover{background:#f1faf6;border-color:#90b8ae}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #52aca3;outline-offset:2px}
 svg{vertical-align:middle}
-svg:not([width]){width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:6px}
+svg:not([width]){width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:6px}
 .frame{width:min(1180px,93%);margin:auto}
 .row{display:flex;align-items:center;gap:12px}
 header{background:white;border-bottom:1px solid var(--line)}
-header .frame{height:66px}
+header .frame{min-height:66px;flex-wrap:wrap;padding-block:10px}
+.brand{direction:ltr;white-space:nowrap}
+.language{display:flex;align-items:center;padding-inline-start:10px;border:1px solid var(--line);border-radius:8px;color:var(--green);background:white}
+.language select{border:0;padding:6px 5px 6px 0;font-size:13px;color:var(--ink)}
+.language svg{flex:none}
+[dir=rtl] .primary span[aria-hidden]{display:inline-block;transform:scaleX(-1);padding:0 10px 0 0}
+td:is(:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8)),#caption,#page{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] td:is(:nth-child(2),:nth-child(8)){text-align:right}
+[dir=rtl] .language{direction:ltr}
+[dir=rtl] .language svg{margin:0 6px 0 0}
 .brand,.local,.find,#export{display:flex;align-items:center}
 .brand{font-size:21px;font-weight:700;letter-spacing:-.7px;gap:10px}
 .tag{display:inline-block;font-size:12px;padding:3px 8px;background:#edf2ef;color:#4b615b;border-radius:5px}
 #demo{color:#885916;background:#fff1d7}
-.local{margin-left:auto;color:#397360;font-size:13px}
+.local{margin-inline-start:auto;color:#397360;font-size:13px}
 .plain{background:transparent;border-color:transparent;color:var(--green);padding:7px 10px;font-weight:600}
+.intro,.config,.search,.pages,.resultHead,dialog .row{flex-wrap:wrap}
+.tools{flex:none}
 .intro{justify-content:space-between;margin:29px 0 19px}
 h1{font-size:29px;letter-spacing:-.6px}
 h2{font-size:20px}
@@ -52,13 +63,13 @@ p,small{color:var(--muted);font-size:13px}
 #swap:hover{background:#edfaf6}
 .config{margin:16px 0;gap:15px}
 .config label{font-size:13px;color:var(--muted)}
-.config select{margin-left:7px;color:var(--ink)}
-#run,#export,.pages #prev{margin-left:auto}
+.config select{margin-inline-start:7px;color:var(--ink)}
+#run,#export,.pages #prev{margin-inline-start:auto}
 .primary{background:var(--green);color:white;padding:10px 23px;border:none;font-weight:bold}
-.primary span{padding-left:10px}
+.primary span[aria-hidden]{padding-inline-start:10px}
 .primary:hover{background:#005547}
 #maps{padding:20px;margin-bottom:14px}
-#maps label{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
+#maps label{display:grid;grid-template-columns:min(36%,145px) minmax(0,1fr);align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
 #maps select{color:var(--ink)}
 #message{padding:12px 16px;margin:12px 0;background:#fff1d9;color:#814a07;border-radius:7px}
 #result{margin-top:25px;border-top:1px solid var(--line);padding-top:22px}
@@ -70,21 +81,22 @@ p,small{color:var(--muted);font-size:13px}
 .s3{--tone:#7653a3;--soft:#f2edfb}
 .s4{--tone:#a45b04;--soft:#fff3df}
 .s5{--tone:#516361;--soft:#eef2f2}
-#stats button{padding:13px 17px;text-align:left;border:1px solid var(--line);border-radius:11px}
+#stats button{padding:13px 17px;text-align:start;border:1px solid var(--line);border-radius:11px}
 #stats .active,#stats button:hover{border-color:var(--tone);background:var(--soft)}
 #stats span{font-size:13px;color:#43534f;display:flex;gap:8px;align-items:center}
-#stats i{border-radius:50%;width:8px;height:8px;background:var(--tone)}
+#stats i{flex:none;border-radius:50%;width:8px;height:8px;background:var(--tone)}
 #stats strong{font:600 28px/1.25 "Segoe UI",sans-serif;display:block;margin-top:3px}
 .sheet{overflow:hidden}
 .search,.pages{padding:13px 17px;gap:6px}
 .search .plain{color:var(--muted);white-space:nowrap}
 .search .active{background:#e2f3eb;color:var(--green)}
-.find{border:1px solid var(--line);padding:8px 10px;border-radius:8px;margin-left:auto;color:#66817a}
-.find input{border:none;outline:none;min-width:0;width:180px;background:none}
+.find{border:1px solid var(--line);padding:8px 10px;border-radius:8px;margin-inline-start:auto;color:#66817a}
+.find input{border:none;outline:none;min-width:0;width:202px;background:none}
 .find:focus-within{border-color:var(--green)}
 .search select,.find{font-size:13px}
 .scroll{overflow:auto;max-height:68vh}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;text-align:left}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;text-align:start}
+th{text-align:start}
 th,td{padding:12px 14px;white-space:nowrap;border-bottom:1px solid #edf0ee}
 th{font-size:13px;color:var(--muted);font-weight:500;background:#f3f7f5;position:sticky;top:0;z-index:1}
 tr:hover td{background:#f9fcfb}
@@ -104,8 +116,18 @@ footer.frame{justify-content:space-between;font-size:12px;padding:24px 0;color:#
 dialog{width:min(560px,94vw);border:none;border-radius:17px;color:var(--ink);padding:25px}
 dialog::backdrop{background:#102b2866}
 dialog .row{justify-content:space-between}
-dialog ol{padding-left:22px}
+dialog ol{padding-inline-start:22px}
 dialog li,dialog p{margin-bottom:13px}
+#maps>div{min-width:0}
+#maps label{overflow-wrap:anywhere;gap:6px}
+.config label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.source .body strong{cursor:pointer}
+@media(max-width:970px){
+  .local{margin-inline-start:auto}
+  .hideSmall{display:none}
+  #stats button{padding:10px}
+  .intro{gap:12px}
+}
 @media(max-width:820px){
   #stats{grid-template-columns:repeat(3,1fr);gap:7px}
   #stats button{padding:9px 13px}
@@ -116,71 +138,128 @@ dialog li,dialog p{margin-bottom:13px}
   #mapping{font-size:13px}
 }
 @media(max-width:680px){
-  header .frame{height:56px;gap:6px}.local{font-size:11px}.local svg{display:none}.brand{font-size:17px;gap:6px}.brand svg{width:26px}.plain{padding:6px;font-size:13px}
+  header .frame{min-height:56px;gap:6px}.local{font-size:11px;order:4;width:100%;justify-content:center}
+  .language{margin-inline-start:auto;padding-inline-start:5px}.language select{font-size:12px;max-width:127px}
+  #stats button{padding:8px;min-width:0}#stats span{font-size:12px;gap:4px;overflow-wrap:anywhere}
+  .pages{row-gap:10px}.pages #caption{width:100%;text-align:center}.pages #prev{margin-inline-start:0}.pages{justify-content:center}
+  .source strong{font-size:14px}.config label{width:100%;justify-content:space-between}
+  [dir=rtl] #swap{left:15%}.local svg{display:none}.brand{font-size:17px;gap:6px}.brand svg{width:26px}.plain{padding:6px;font-size:13px}
   .intro{margin-top:17px;flex-wrap:wrap;gap:8px}.intro h1{font-size:24px}.tools button,.pick{font-size:13px;padding:6px 10px}
   #sources,#maps{grid-template-columns:1fr;gap:14px}#swap{left:85%;transform:translate(-50%,-50%) rotate(90deg)}
   .source .box{display:grid}.summary{margin-top:8px;padding-top:6px}
-  .config,.search,.resultHead{flex-wrap:wrap;gap:5px}.config{justify-content:space-between}.config select{margin-left:0}#run{width:100%;margin-top:5px}
-  .find{order:3;width:100%}.find input{width:100%}.search select{margin-left:auto}.resultHead h2{font-size:18px}#export{padding:7px;font-size:13px}
+  .config,.search,.resultHead{flex-wrap:wrap;gap:5px}.config{justify-content:space-between}.config select{margin-inline-start:0}#run{width:100%;margin-top:5px}
+  .find{order:3;width:100%}.find input{width:100%}.search select{margin-inline-start:auto}.resultHead h2{font-size:18px}#export{padding:7px;font-size:13px}
   .pages,.search{padding:10px}th,td{padding:10px}.pages small{font-size:11px}
-  footer.frame{font-size:11px}dialog{padding:18px}dialog button{padding:7px}
+  footer.frame{font-size:11px;flex-wrap:wrap;gap:5px}dialog{padding:18px}dialog button{padding:7px}
+}
+@media(max-width:450px){
+  .language svg{display:none}
+  .brand{font-size:16px}
+  header .frame{justify-content:space-between}
+  .source .box{display:none}
+  #guide .row:last-child button{width:100%}
+}
+@media(max-width:370px){
+  .brand svg{display:none}
+  #stats{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
 <body>
 <header><div class="frame row">
   <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#076553"/><path d="M7 12h17l-5-5m6 13H8l5 5" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Quote Diff</div>
-  <span class="tag hideSmall">离线版 1.0</span>
-  <span class="local"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 9 8-3 8-9V6ZM8 12l3 3 5-6"/></svg>文件仅在本机处理</span>
-  <button id="help" class="plain">使用说明</button>
+  <span class="tag hideSmall"><span data-t="offline">Offline</span> 1.1</span>
+  <span class="local"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 9 8-3 8-9V6ZM8 12l3 3 5-6"/></svg><span data-t="privacy">Files stay on this device</span></span>
+  <label class="language"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select id="language" aria-label="Language" dir="ltr"></select></label>
+  <button id="help" class="plain" data-t="help">Help</button>
 </div></header>
 <main class="frame">
-  <div class="row intro"><div><h1>报价对比</h1><p>按货号匹配两期报价，表格换了顺序也能对上。</p></div>
-    <div class="row tools"><button id="sample">载入示例</button><button id="clear">清空</button></div>
+  <div class="row intro"><div><h1 data-t="title">Compare price lists</h1><p data-t="subtitle">Match products by SKU, even when the rows are in a different order.</p></div>
+    <div class="row tools"><button id="sample" data-t="sample">Load demo</button><button id="clear" data-t="clear">Clear</button></div>
   </div>
   <div id="sources">
     <section id="a" class="source"></section>
-    <button id="swap" aria-label="交换新旧报价" title="交换新旧报价"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+    <button id="swap" aria-label="Swap price lists" title="Swap price lists"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
     <section id="b" class="source"></section>
   </div>
   <div class="row config">
-    <label>匹配方式 <select id="mode"><option value="id">按货号</option><option value="spec">货号 + 规格</option></select></label>
-    <button id="mapping" class="plain" aria-expanded="false">调整列对应关系</button>
-    <button id="run" class="primary">开始对比 <span aria-hidden="true">→</span></button>
+    <label><span data-t="match">Match by</span> <select id="mode"><option value="id" data-t="idMode">SKU</option><option value="spec" data-t="specMode">SKU + variant</option></select></label>
+    <button id="mapping" class="plain" aria-expanded="false" data-t="map">Map columns</button>
+    <button id="run" class="primary"><span data-t="run">Compare</span> <span aria-hidden="true">→</span></button>
   </div>
   <section id="maps" hidden><div id="aMap"></div><div id="bMap"></div></section>
   <p id="message" role="status" hidden></p>
   <section id="result" hidden>
-    <div class="row resultHead"><h2>对比结果</h2><span id="demo" class="tag">示例数据</span><small id="total"></small>
-    <button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 Excel</button></div>
-    <div id="stats" aria-label="按状态筛选"></div>
+    <div class="row resultHead"><h2 data-t="results">Results</h2><span id="demo" class="tag" data-t="demo">Demo data</span><small id="total"></small>
+    <button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-t="export">Export Excel</span></button></div>
+    <div id="stats" aria-label="Filter by status"></div>
     <section class="sheet">
-      <div class="row search"><button id="all" class="plain">全部</button><button id="only" class="plain">仅看差异</button>
-        <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="搜索结果" placeholder="搜索货号、品名、规格"></label>
-        <select id="order" aria-label="排序"><option value="status">按状态排序</option><option value="rise">涨幅优先</option><option value="drop">降幅优先</option><option value="code">按货号排序</option></select>
+      <div class="row search"><button id="all" class="plain" data-t="all">All</button><button id="only" class="plain" data-t="only">Changes only</button>
+        <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="Search SKU, name or variant" placeholder="Search SKU, name or variant" dir="auto"></label>
+        <select id="order" aria-label="Sort results"><option value="status" data-t="byStatus">By status</option><option value="rise" data-t="byRise">Largest increase</option><option value="drop" data-t="byDrop">Largest decrease</option><option value="code" data-t="byCode">By SKU</option></select>
       </div>
-      <div class="scroll"><table><thead><tr><th>状态</th><th>货号</th><th>品名 / 规格</th><th>原单价</th><th>新单价</th><th>差额</th><th>涨跌幅</th><th>原行 → 新行</th><th>说明</th></tr></thead><tbody id="list"></tbody></table></div>
-      <div class="row pages"><small id="caption"></small><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div>
+      <div class="scroll"><table><thead><tr><th data-t="status">Status</th><th data-t="id">SKU</th><th data-t="itemSpec">Product / variant</th><th data-t="oldPrice">Old price</th><th data-t="newPrice">New price</th><th data-t="delta">Difference</th><th data-t="rate">Change %</th><th data-t="rows">Old → new row</th><th data-t="note">Notes</th></tr></thead><tbody id="list"></tbody></table></div>
+      <div class="row pages"><small id="caption"></small><button id="prev" data-t="prev">Previous</button><small id="page"></small><button id="next" data-t="next">Next</button></div>
     </section>
-    <p class="fine">金额沿用表内计价口径。缺失表示新表中未匹配到该项，待核对按原始行保留。导出范围跟随当前筛选，包含所有页。</p>
+    <p class="fine" data-t="fine">Prices use the units in your files. Missing means no match in the new list. Review counts source rows. Exports include all filtered pages.</p>
   </section>
-  <div id="empty" hidden>请导入原报价和新报价。也可以先载入示例，或下载两份样表自行修改。<br><button id="examples">下载两份样表</button></div>
+  <div id="empty" hidden><span data-t="empty">Choose both price lists or start with the demo. You can also edit the sample files.</span><br><button id="examples" data-t="examples">Get sample files</button></div>
 </main>
-<footer class="frame row"><span>Quote Diff · MIT License</span><span>离线可用 · 不存储报价记录</span></footer>
-<dialog id="guide">
-  <div class="row"><h2>使用说明</h2><button id="close">关闭</button></div>
-  <ol><li>两侧分别选择 .xlsx、.csv 或 .tsv 文件。也可把文件拖到对应区域。每个文件最大 12 MB，建议使用新版 Chrome 或 Edge。</li>
-  <li>选择工作表，检查表头行、货号和单价。可选配品名、规格、单位、币种。每次比对一个工作表，包含隐藏行。</li>
-  <li>默认按货号精确匹配，忽略首尾空格，保留大小写和前导零。一货多规格请选择“货号 + 规格”。重复项、空货号和不确定价格都要人工核对。</li>
-  <li>请先统一计价单位、币种和含税口径。只比较非负单价，最多 9 位整数、6 位小数。¥ 和元按人民币、$ 按美元识别。币种建议单独设列，单元格样式中的符号不会用于换汇。公式请先粘贴为值。</li>
-  <li>点击状态卡片可以筛选，再点一次取消。导出的是筛选后的全部页，包含原文件行号。原价为零时不计算百分比。</li></ol>
-  <p>无需联网、无需安装。刷新页面即清空已选文件。示例数据均为虚构。</p>
-  <div class="row"><button id="oldExample">下载原报价样表</button><button id="newExample">下载新报价样表</button></div>
+<footer class="frame row"><span>Quote Diff · MIT License</span><span data-t="footer">Works offline · Price lists are never saved</span></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle" data-t="help">Help</h2><button id="close" data-t="close">Close</button></div>
+  <ol>
+    <li data-t="help1">Choose or drop an XLSX, CSV or TSV file on each side, up to 12 MB each. Use a recent version of Chrome or Edge.</li>
+    <li data-t="help2">Check the sheet, header row, SKU and unit price. Product name, variant, unit and currency are optional. Hidden rows are included.</li>
+    <li data-t="help3">SKUs are case-sensitive. Leading zeros are preserved and outer spaces are trimmed. Use SKU + variant for multiple variants. Check duplicates, missing SKUs and invalid prices.</li>
+    <li data-t="help4">Use the same units, currencies and tax basis. Use non-negative prices with up to 9 integer and 6 decimal digits. In text, use 1,234.56 in every language. ¥ and 元 mean CNY, $ means USD. Paste formulas as values.</li>
+    <li data-t="help5">Click a status to filter, then click again to clear. Excel exports include all filtered pages and the source row numbers. A zero starting price has no percentage change.</li>
+  </ol>
+  <p data-t="help6">No installation or connection needed. Reload to clear files. All demo data is fictional.</p>
+  <div class="row"><button id="oldExample" data-t="oldExample">Get old sample</button><button id="newExample" data-t="newExample">Get new sample</button></div>
 </dialog>
 <script>
+const locales = {"ar":{"language":"اللغة","offline":"دون اتصال","privacy":"تبقى الملفات على جهازك","help":"مساعدة","title":"مقارنة قوائم الأسعار","subtitle":"طابق المنتجات حسب رمز الصنف حتى عند اختلاف ترتيب الصفوف.","sample":"تحميل المثال","clear":"مسح","swap":"تبديل القائمتين","match":"المطابقة حسب","idMode":"رمز الصنف","specMode":"رمز الصنف والمواصفات","map":"تعيين الأعمدة","hideMap":"إخفاء الإعدادات","run":"مقارنة","results":"النتائج","demo":"بيانات تجريبية","export":"تصدير إلى Excel","filterStatus":"تصفية حسب الحالة","all":"الكل","only":"الاختلافات فقط","search":"ابحث بالرمز أو الاسم أو المواصفات","sort":"ترتيب النتائج","byStatus":"حسب الحالة","byRise":"أكبر زيادة","byDrop":"أكبر انخفاض","byCode":"حسب رمز الصنف","status":"الحالة","id":"رمز الصنف","name":"اسم المنتج","spec":"المواصفات","unit":"الوحدة","currency":"العملة","price":"سعر الوحدة","itemSpec":"المنتج / المواصفات","oldPrice":"السعر السابق","newPrice":"السعر الجديد","delta":"الفرق","rate":"نسبة التغير","rows":"الصف السابق ← الجديد","note":"ملاحظات","oldLine":"الصف السابق","newLine":"الصف الجديد","oldRaw":"السعر السابق (نص)","newRaw":"السعر الجديد (نص)","oldSheet":"الورقة السابقة","newSheet":"الورقة الجديدة","prev":"السابق","next":"التالي","fine":"تُستخدم وحدات الأسعار الواردة في الملفين. الصنف المفقود لم نجد له تطابقًا في القائمة الجديدة. تُحسب الصفوف الأصلية التي تحتاج إلى مراجعة. يشمل التصدير كل الصفحات بعد التصفية.","empty":"اختر قائمتي الأسعار أو ابدأ بالمثال. يمكنك أيضًا تعديل الملفين التجريبيين.","examples":"تنزيل المثالين","footer":"يعمل دون اتصال · لا تُحفظ قوائم الأسعار","close":"إغلاق","oldExample":"تنزيل القائمة السابقة","newExample":"تنزيل القائمة الجديدة","help1":"اختر ملفًا بصيغة XLSX أو CSV أو TSV لكل جانب أو اسحبه إليه. الحد الأقصى لكل ملف 12 ميغابايت. استخدم إصدارًا حديثًا من Chrome أو Edge.","help2":"تحقق من ورقة العمل وصف العناوين ورمز الصنف وسعر الوحدة. الاسم والمواصفات والوحدة والعملة اختيارية. تشمل المقارنة الصفوف المخفية.","help3":"تُحذف المسافات الطرفية مع الحفاظ على حالة الأحرف والأصفار البادئة. اختر المطابقة بالرمز والمواصفات عند تعدد المواصفات. راجع التكرارات والرموز المفقودة والأسعار غير الصالحة.","help4":"وحّد وحدات القياس والعملات وأساس الضريبة. استخدم أسعارًا غير سالبة بحد أقصى 9 خانات صحيحة و6 عشرية. اكتب الأسعار النصية دائمًا بالشكل \u20661,234.56\u2069. يشير ¥ و元 إلى CNY و$ إلى USD. الصق الصيغ كقيم.","help5":"اضغط على حالة للتصفية ثم اضغط عليها مجددًا للإلغاء. يشمل التصدير كل الصفحات المصفاة وأرقام الصفوف الأصلية. لا تُحسب النسبة إذا كان السعر السابق صفرًا.","help6":"لا يلزم تثبيت أو اتصال بالإنترنت. تُمسح الملفات من الجلسة عند إعادة تحميل الصفحة. جميع بيانات المثال افتراضية.","old":"قائمة الأسعار السابقة","new":"قائمة الأسعار الجديدة","choose":"اختر ملفًا أو أفلته هنا","pick":"اختر ملفًا","replace":"استبدال","format":"Excel (.xlsx) / CSV / TSV · حتى 12 ميغابايت","sheet":"ورقة العمل","summary":"الصفوف {n} · {id} / {price}","importFirst":"اختر ملفًا أولًا","header":"صف العناوين","row":"الصف {n}","unset":"غير محدد","unnamed":"بلا اسم","loading":"جارٍ التحميل…","total":"الإجمالي {n}","noMatches":"لا توجد سجلات مطابقة","rise":"ارتفاع","drop":"انخفاض","added":"جديد","missing":"مفقود","review":"للمراجعة","unchanged":"دون تغيير","oneFile":"أفلت ملفًا واحدًا في كل مرة.","checkMap":"تحقق من ورقة العمل وصف العناوين وعمودَي الرمز وسعر الوحدة.","importError":"تعذّر تحميل «{side}». {error}","needFiles":"اختر قائمتي الأسعار.","noData":"لا توجد بيانات بعد العناوين. تحقق من الورقة وصف العناوين.","noPrices":"لم يتم العثور على أسعار.","partial":"حُددت هذه الحقول في قائمة واحدة فقط ({fields}). تحقق من إمكانية المقارنة.","noPairs":"لا توجد رموز قابلة للمقارنة. تحقق من الأعمدة والمواصفات والأصفار البادئة.","exportError":"تعذّر التصدير. {error}","unknown":"تحقق من الملف وحاول مجددًا.","mappingError":"اختر عمودًا مختلفًا لكل حقل بما في ذلك الرمز وسعر الوحدة.","specError":"حدد عمود المواصفات في كلتا القائمتين.","noId":"رمز الصنف مفقود","noSpec":"المواصفات مفقودة","invalidPrice":"سعر الوحدة مفقود أو غير صالح","symbolConflict":"رمز السعر لا يطابق العملة","currencyConflict":"العملات مختلفة","unitConflict":"الوحدات مختلفة","variantConflict":"المواصفات مختلفة","incomplete":"الوحدة أو العملة أو المواصفات ناقصة","zeroPrice":"السعر السابق صفر. لا توجد نسبة تغير.","duplicate":"تطابق مكرر (السابق {old}، الجديد {new})","encoding":"استخدم ترميز UTF-8 أو GB18030 لملف CSV.","tooManyCells":"بيانات كثيرة جدًا. قسّم الملف.","unclosedQuote":"علامة اقتباس غير مغلقة في CSV.","badBook":"أزل التشفير واحفظ بصيغة \u200e.xlsx\u200e.","tooManyFiles":"عناصر كثيرة جدًا. قسّم المصنف.","badDirectory":"دليل المصنف تالف.","missingSheet":"بيانات الورقة مفقودة. أعد حفظ الملف في Excel.","compression":"الورقة كبيرة أو الضغط غير مدعوم. قسّم الملف أو احفظه بصيغة CSV.","damaged":"الملف تالف أو غير مكتمل.","invalidXml":"بنية XML غير صالحة أو غير مدعومة.","sizeLimit":"يتجاوز الملف 12 ميغابايت. قسّمه أولًا.","unsupported":"استخدم \u200e.xlsx\u200e أو \u200e.csv\u200e أو \u200e.tsv\u200e. حوّل \u200e.xls\u200e أولًا.","noSheets":"لم يتم العثور على أوراق عمل.","tooManyCols":"أكثر من 512 عمودًا. احذف الأعمدة غير المستخدمة.","formula":"توجد صيغة. الصقها كقيمة.","excelError":"خطأ في خلية Excel","formatError":"تنسيق تاريخ أو نسبة مئوية","longId":"احفظ الرموز الطويلة كنص","cellLimit":"تجاوزت خلية الحد الأقصى للأحرف في Excel.","oldSample":"مثال · نوفمبر","newSample":"مثال · ديسمبر","piece":"قطعة","box":"علبة","pack":"100 قطعة","medium":"متوسط","pending":"لم يُحدد","products":["إبريق قهوة بخرطوم منحني","إبريق قهوة باردة","كوب زجاجي مزدوج الجدار","مرشحات قهوة","ملعقة قياس","إبريق حليب","قطارة قهوة خزفية","فرشاة تنظيف","ميزان رقمي","صينية خشبية","كوب خزفي","علبة قهوة محكمة"],"aliases":{"id":["كود المنتج","كود الصنف","رمز المنتج","رقم المنتج","رقم الصنف","معرف المنتج","الرمز"],"price":["السعر","سعر","سعر البيع","السعر الفردي"],"name":["الصنف","الاسم","اسم الصنف","الوصف","المنتج"],"spec":["المقاس","الموديل","النوع","المواصفة"],"unit":["وحدة القياس","وحدة"],"currency":["عملة","رمز العملة"]}},"de":{"language":"Sprache","offline":"Offline","privacy":"Dateien bleiben auf diesem Gerät","help":"Hilfe","title":"Preislisten vergleichen","subtitle":"Die Artikelnummer ordnet die Preise auch bei geänderter Reihenfolge richtig zu.","sample":"Beispiel laden","clear":"Leeren","swap":"Preislisten tauschen","match":"Abgleich nach","idMode":"Artikelnummer","specMode":"Artikelnummer + Variante","map":"Spalten zuordnen","hideMap":"Zuordnung ausblenden","run":"Vergleichen","results":"Ergebnisse","demo":"Beispieldaten","export":"Excel-Export","filterStatus":"Nach Status filtern","all":"Alle","only":"Nur Änderungen","search":"Artikelnr., Name oder Variante","sort":"Ergebnisse sortieren","byStatus":"Nach Status","byRise":"Größter Anstieg","byDrop":"Größter Rückgang","byCode":"Nach Artikelnummer","status":"Status","id":"Artikelnr.","name":"Artikelname","spec":"Variante","unit":"Einheit","currency":"Währung","price":"Stückpreis","itemSpec":"Artikel / Variante","oldPrice":"Alter Preis","newPrice":"Neuer Preis","delta":"Differenz","rate":"Änderung %","rows":"Zeile alt → neu","note":"Hinweise","oldLine":"Alte Zeile","newLine":"Neue Zeile","oldRaw":"Alter Preis (Text)","newRaw":"Neuer Preis (Text)","oldSheet":"Altes Blatt","newSheet":"Neues Blatt","prev":"Zurück","next":"Weiter","fine":"Die Einheiten bleiben unverändert. Fehlende Artikel haben keinen Treffer in der neuen Liste. Gezählt werden die zu prüfenden Quellzeilen. Der Export umfasst alle gefilterten Seiten.","empty":"Wählen Sie zwei Preislisten oder laden Sie das Beispiel. Sie können auch die Beispieldateien bearbeiten.","examples":"Beispieldateien laden","footer":"Offline nutzbar · Keine Preislisten gespeichert","close":"Schließen","oldExample":"Alte Beispielliste","newExample":"Neue Beispielliste","help1":"Wählen Sie pro Seite eine XLSX-, CSV- oder TSV-Datei bis 12 MB oder ziehen Sie sie in das Feld. Verwenden Sie eine aktuelle Version von Chrome oder Edge.","help2":"Prüfen Sie Blatt, Kopfzeile, Artikelnummer und Stückpreis. Name, Variante, Einheit und Währung sind optional. Ausgeblendete Zeilen zählen mit.","help3":"Groß- und Kleinschreibung und führende Nullen bleiben erhalten. Äußere Leerzeichen werden entfernt. Nutzen Sie bei Bedarf die Variante. Prüfen Sie Duplikate, leere Artikelnummern und ungültige Preise.","help4":"Verwenden Sie dieselben Einheiten, Währungen und Steuergrundlagen. Preise dürfen nicht negativ sein. Maximal 9 Vor- und 6 Nachkommastellen. Bei Text gilt immer das Format 1,234.56 mit Dezimalpunkt. ¥ und 元 stehen für CNY, $ für USD. Fügen Sie Formeln als Werte ein.","help5":"Klicken Sie zum Filtern auf einen Status und zum Aufheben erneut darauf. Der Export enthält alle gefilterten Seiten mit Zeilennummern. Bei einem Ausgangspreis von null entfällt die Prozentangabe.","help6":"Keine Installation oder Internetverbindung erforderlich. Neuladen entfernt die Dateien aus der Ansicht. Die Beispieldaten sind fiktiv.","old":"Alte Preisliste","new":"Neue Preisliste","choose":"Datei wählen oder ablegen","pick":"Datei wählen","replace":"Ersetzen","format":"Excel (.xlsx) / CSV / TSV · Bis 12 MB","sheet":"Blatt","summary":"Zeilen {n} · {id} / {price}","importFirst":"Zuerst Datei wählen","header":"Kopfzeile","row":"Zeile {n}","unset":"Nicht ausgewählt","unnamed":"Ohne Titel","loading":"Wird gelesen…","total":"Gesamt {n}","noMatches":"Keine Treffer","rise":"Gestiegen","drop":"Gesunken","added":"Neu","missing":"Fehlt","review":"Prüfen","unchanged":"Unverändert","oneFile":"Nur eine Datei pro Feld ablegen.","checkMap":"Prüfen Sie Blatt, Kopfzeile, Artikelnummer und Stückpreis.","importError":"„{side}“ konnte nicht geladen werden. {error}","needFiles":"Wählen Sie beide Preislisten.","noData":"Keine Daten unter der Kopfzeile. Prüfen Sie Blatt und Kopfzeile.","noPrices":"Keine Preise gefunden.","partial":"Nur eine Liste enthält die Zuordnung für {fields}. Prüfen Sie die Vergleichbarkeit.","noPairs":"Keine vergleichbaren Artikelnummern. Prüfen Sie Spalten, Varianten und führende Nullen.","exportError":"Export fehlgeschlagen. {error}","unknown":"Prüfen Sie die Datei und versuchen Sie es erneut.","mappingError":"Wählen Sie für jedes Feld eine eigene Spalte, auch für Artikelnummer und Stückpreis.","specError":"Wählen Sie in beiden Listen eine Variantenspalte.","noId":"Artikelnummer fehlt","noSpec":"Variante fehlt","invalidPrice":"Stückpreis fehlt oder ist ungültig","symbolConflict":"Preissymbol passt nicht zur Währung","currencyConflict":"Unterschiedliche Währungen","unitConflict":"Unterschiedliche Einheiten","variantConflict":"Unterschiedliche Varianten","incomplete":"Einheit, Währung oder Variante fehlt","zeroPrice":"Alter Preis ist null. Keine Prozentangabe möglich.","duplicate":"Mehrfachtreffer (alt {old}, neu {new})","encoding":"CSV in UTF-8 oder GB18030 speichern.","tooManyCells":"Zu viele Daten. Datei aufteilen.","unclosedQuote":"Nicht geschlossenes Anführungszeichen in CSV.","badBook":"Verschlüsselung entfernen und als .xlsx speichern.","tooManyFiles":"Zu viele Einträge. Arbeitsmappe aufteilen.","badDirectory":"Beschädigtes Verzeichnis der Arbeitsmappe.","missingSheet":"Blattdaten fehlen. In Excel neu speichern.","compression":"Blatt zu groß oder Komprimierung nicht unterstützt. Aufteilen oder als CSV speichern.","damaged":"Datei beschädigt oder unvollständig.","invalidXml":"Ungültiges oder nicht unterstütztes XML.","sizeLimit":"Datei über 12 MB. Bitte aufteilen.","unsupported":"Nur .xlsx, .csv oder .tsv. Zuerst .xls konvertieren.","noSheets":"Keine Tabellenblätter gefunden.","tooManyCols":"Mehr als 512 Spalten. Leere Spalten entfernen.","formula":"Formel erkannt. Als Wert einfügen.","excelError":"Excel-Zellfehler","formatError":"Datums- oder Prozentformat","longId":"Lange Nummern als Text speichern","cellLimit":"Eine Zelle überschreitet das Zeichenlimit von Excel.","oldSample":"Beispiel · November","newSample":"Beispiel · Dezember","piece":"Stk.","box":"Packung","pack":"100 Stück","medium":"Mittel","pending":"Offen","products":["Schwanenhalskanne","Cold-Brew-Karaffe","Doppelwandiges Glas","Kaffeefilter","Messlöffel","Milchkännchen","Keramikfilter","Reinigungsbürste","Digitalwaage","Holztablett","Keramikbecher","Kaffeedose"],"aliases":{"id":["Artikelnummer","Artikel-Nr.","Produktcode","Produktnummer","Materialnummer"],"price":["Preis","Einzelpreis","Verkaufspreis","Preis pro Stück"],"name":["Produktname","Bezeichnung","Artikelbezeichnung","Artikel"],"spec":["Modell","Größe","Spezifikation"],"unit":["Mengeneinheit","ME"],"currency":["Währungscode"]}},"en":{"language":"Language","offline":"Offline","privacy":"Files stay on this device","help":"Help","title":"Compare price lists","subtitle":"Match products by SKU, even when the rows are in a different order.","sample":"Load demo","clear":"Clear","swap":"Swap price lists","match":"Match by","idMode":"SKU","specMode":"SKU + variant","map":"Map columns","hideMap":"Hide columns","run":"Compare","results":"Results","demo":"Demo data","export":"Export Excel","filterStatus":"Filter by status","all":"All","only":"Changes only","search":"Search SKU, name or variant","sort":"Sort results","byStatus":"By status","byRise":"Largest increase","byDrop":"Largest decrease","byCode":"By SKU","status":"Status","id":"SKU","name":"Product name","spec":"Variant","unit":"Unit","currency":"Currency","price":"Unit price","itemSpec":"Product / variant","oldPrice":"Old price","newPrice":"New price","delta":"Difference","rate":"Change %","rows":"Old → new row","note":"Notes","oldLine":"Old row","newLine":"New row","oldRaw":"Old price (text)","newRaw":"New price (text)","oldSheet":"Old sheet","newSheet":"New sheet","prev":"Previous","next":"Next","fine":"Prices use the units in your files. Missing means no match in the new list. Review counts source rows. Exports include all filtered pages.","empty":"Choose both price lists or start with the demo. You can also edit the sample files.","examples":"Get sample files","footer":"Works offline · Price lists are never saved","close":"Close","oldExample":"Get old sample","newExample":"Get new sample","help1":"Choose or drop an XLSX, CSV or TSV file on each side, up to 12 MB each. Use a recent version of Chrome or Edge.","help2":"Check the sheet, header row, SKU and unit price. Product name, variant, unit and currency are optional. Hidden rows are included.","help3":"SKUs are case-sensitive. Leading zeros are preserved and outer spaces are trimmed. Use SKU + variant for multiple variants. Check duplicates, missing SKUs and invalid prices.","help4":"Use the same units, currencies and tax basis. Use non-negative prices with up to 9 integer and 6 decimal digits. In text, use 1,234.56 in every language. ¥ and 元 mean CNY, $ means USD. Paste formulas as values.","help5":"Click a status to filter, then click again to clear. Excel exports include all filtered pages and the source row numbers. A zero starting price has no percentage change.","help6":"No installation or connection needed. Reload to clear files. All demo data is fictional.","old":"Old price list","new":"New price list","choose":"Choose or drop a file","pick":"Choose file","replace":"Replace","format":"Excel (.xlsx) / CSV / TSV · Up to 12 MB","sheet":"Sheet","summary":"Rows {n} · {id} / {price}","importFirst":"Choose a file first","header":"Header row","row":"Row {n}","unset":"Not selected","unnamed":"Untitled","loading":"Reading…","total":"Total {n}","noMatches":"No matching records","rise":"Increased","drop":"Decreased","added":"Added","missing":"Missing","review":"Review","unchanged":"Unchanged","oneFile":"Drop one file at a time.","checkMap":"Check the sheet, header row, SKU and unit price columns.","importError":"Could not load “{side}”. {error}","needFiles":"Choose both price lists.","noData":"No data below the header. Check the sheet and header row.","noPrices":"No prices found.","partial":"Only one list has these fields mapped ({fields}). Check that the lists are comparable.","noPairs":"No comparable SKUs. Check the columns, variants and leading zeros.","exportError":"Export failed. {error}","unknown":"Check the file and try again.","mappingError":"Choose separate columns for each field, including SKU and unit price.","specError":"Select a variant column in both lists.","noId":"Missing SKU","noSpec":"Missing variant","invalidPrice":"Missing or invalid unit price","symbolConflict":"Price symbol conflicts with currency","currencyConflict":"Different currencies","unitConflict":"Different units","variantConflict":"Different variants","incomplete":"Missing unit, currency or variant","zeroPrice":"Old price is zero. No percentage available.","duplicate":"Duplicate match (old {old}, new {new})","encoding":"Use UTF-8 or GB18030 for CSV.","tooManyCells":"Too much data. Split the file.","unclosedQuote":"Unclosed CSV quote.","badBook":"Remove encryption and save as .xlsx.","tooManyFiles":"Too many workbook entries. Split the file.","badDirectory":"Damaged workbook directory.","missingSheet":"Missing sheet data. Save again in Excel.","compression":"Large sheet or unsupported compression. Split or save as CSV.","damaged":"Corrupt or incomplete file.","invalidXml":"Unsupported or invalid XML.","sizeLimit":"File exceeds 12 MB. Split it first.","unsupported":"Use .xlsx, .csv or .tsv. Convert .xls first.","noSheets":"No worksheets found.","tooManyCols":"Over 512 columns. Remove unused columns.","formula":"Formula detected. Paste as values.","excelError":"Excel cell error","formatError":"Date or percentage format","longId":"Store long IDs as text","cellLimit":"An exported cell exceeds the Excel character limit.","oldSample":"Sample · November","newSample":"Sample · December","piece":"pc","box":"box","pack":"100 pcs","medium":"Medium","pending":"TBD","products":["Pour-over kettle","Cold brew carafe","Double-wall glass","Coffee filters","Measuring spoon","Milk pitcher","Ceramic dripper","Cleaning brush","Digital scale","Wooden tray","Ceramic mug","Coffee canister"],"aliases":{"id":["Product code","Item number","Part number"],"price":["Unit cost","Selling price"],"name":["Item"],"spec":["Specification"],"unit":["Unit of measure"],"currency":["Currency code"]}},"fr":{"language":"Langue","offline":"Hors ligne","privacy":"Les fichiers restent sur cet appareil","help":"Aide","title":"Comparer deux tarifs","subtitle":"Retrouvez chaque article par sa référence, même si les lignes ont changé d’ordre.","sample":"Charger l’exemple","clear":"Effacer","swap":"Inverser les tarifs","match":"Comparer par","idMode":"Référence","specMode":"Référence + variante","map":"Associer les colonnes","hideMap":"Masquer les colonnes","run":"Comparer","results":"Résultats","demo":"Exemple","export":"Exporter vers Excel","filterStatus":"Filtrer par statut","all":"Tout","only":"Écarts uniquement","search":"Référence, nom ou variante","sort":"Trier les résultats","byStatus":"Par statut","byRise":"Plus fortes hausses","byDrop":"Plus fortes baisses","byCode":"Par référence","status":"Statut","id":"Référence","name":"Nom du produit","spec":"Variante","unit":"Unité","currency":"Devise","price":"Prix unitaire","itemSpec":"Produit / variante","oldPrice":"Ancien prix","newPrice":"Nouveau prix","delta":"Écart","rate":"Variation %","rows":"Ligne avant → après","note":"Remarques","oldLine":"Ancienne ligne","newLine":"Nouvelle ligne","oldRaw":"Ancien prix (texte)","newRaw":"Nouveau prix (texte)","oldSheet":"Ancienne feuille","newSheet":"Nouvelle feuille","prev":"Précédent","next":"Suivant","fine":"Les unités sont celles des fichiers. Un article absent n’a pas de correspondance dans le nouveau tarif. Les lignes à vérifier sont comptées séparément. L’export inclut toutes les pages filtrées.","empty":"Choisissez deux tarifs ou chargez l’exemple. Vous pouvez aussi modifier les fichiers fournis.","examples":"Télécharger les exemples","footer":"Hors ligne · Aucun tarif enregistré","close":"Fermer","oldExample":"Exemple d’ancien tarif","newExample":"Exemple de nouveau tarif","help1":"Sélectionnez ou déposez un fichier XLSX, CSV ou TSV de 12 Mo maximum de chaque côté. Utilisez une version récente de Chrome ou Edge.","help2":"Vérifiez la feuille, la ligne d’en-tête, la référence et le prix unitaire. Le nom, la variante, l’unité et la devise sont facultatifs. Les lignes masquées sont incluses.","help3":"La casse et les zéros initiaux sont conservés. Les espaces aux extrémités sont ignorés. Ajoutez la variante si nécessaire. Vérifiez les doublons, les références vides et les prix invalides.","help4":"Harmonisez unités, devises et taxes. Les prix doivent être positifs ou nuls, avec 9 chiffres entiers et 6 décimales au maximum. Pour le texte, utilisez toujours 1,234.56 avec un point décimal. ¥ et 元 indiquent CNY, $ indique USD. Collez les formules sous forme de valeurs.","help5":"Cliquez sur un statut pour filtrer, puis à nouveau pour annuler. L’export inclut toutes les pages filtrées et les numéros de ligne d’origine. Aucun pourcentage si le prix initial est nul.","help6":"Fonctionne sans installation ni connexion. Rechargez la page pour effacer les fichiers de la session. Les exemples sont fictifs.","old":"Ancien tarif","new":"Nouveau tarif","choose":"Choisir ou déposer un fichier","pick":"Choisir","replace":"Remplacer","format":"Excel (.xlsx) / CSV / TSV · 12 Mo max.","sheet":"Feuille","summary":"Lignes {n} · {id} / {price}","importFirst":"Choisissez un fichier","header":"En-tête","row":"Ligne {n}","unset":"Non sélectionné","unnamed":"Sans titre","loading":"Lecture…","total":"Total {n}","noMatches":"Aucun résultat","rise":"Hausse","drop":"Baisse","added":"Ajouté","missing":"Absent","review":"À vérifier","unchanged":"Inchangé","oneFile":"Déposez un seul fichier à la fois.","checkMap":"Vérifiez la feuille, l’en-tête, la référence et le prix unitaire.","importError":"Impossible de charger « {side} ». {error}","needFiles":"Choisissez les deux tarifs.","noData":"Aucune donnée sous l’en-tête. Vérifiez la feuille et l’en-tête.","noPrices":"Aucun prix trouvé.","partial":"Champs associés dans un seul tarif ({fields}). Vérifiez que les données sont comparables.","noPairs":"Aucune référence comparable. Vérifiez les colonnes, variantes et zéros initiaux.","exportError":"Échec de l’export. {error}","unknown":"Vérifiez le fichier et réessayez.","mappingError":"Choisissez une colonne distincte pour chaque champ, y compris la référence et le prix unitaire.","specError":"Sélectionnez une colonne de variante dans les deux tarifs.","noId":"Référence manquante","noSpec":"Variante manquante","invalidPrice":"Prix unitaire manquant ou invalide","symbolConflict":"Symbole du prix incompatible avec la devise","currencyConflict":"Devises différentes","unitConflict":"Unités différentes","variantConflict":"Variantes différentes","incomplete":"Unité, devise ou variante manquante","zeroPrice":"Prix initial nul. Pourcentage indisponible.","duplicate":"Doublon (ancien {old}, nouveau {new})","encoding":"Utilisez UTF-8 ou GB18030 pour le CSV.","tooManyCells":"Trop de données. Scindez le fichier.","unclosedQuote":"Guillemet CSV non fermé.","badBook":"Retirez le chiffrement et enregistrez en .xlsx.","tooManyFiles":"Trop d’éléments. Scindez le classeur.","badDirectory":"Répertoire du classeur endommagé.","missingSheet":"Données de feuille manquantes. Réenregistrez dans Excel.","compression":"Feuille trop grande ou compression non prise en charge. Scindez ou enregistrez en CSV.","damaged":"Fichier endommagé ou incomplet.","invalidXml":"XML invalide ou non pris en charge.","sizeLimit":"Le fichier dépasse 12 Mo. Scindez-le.","unsupported":"Utilisez .xlsx, .csv ou .tsv. Convertissez d’abord le fichier .xls.","noSheets":"Aucune feuille trouvée.","tooManyCols":"Plus de 512 colonnes. Supprimez les colonnes inutilisées.","formula":"Formule détectée. Collez les valeurs.","excelError":"Erreur de cellule Excel","formatError":"Format de date ou de pourcentage","longId":"Stockez les longs identifiants en texte","cellLimit":"Une cellule dépasse la limite de caractères d’Excel.","oldSample":"Exemple · Novembre","newSample":"Exemple · Décembre","piece":"pièce","box":"boîte","pack":"100 pièces","medium":"Moyen","pending":"À définir","products":["Bouilloire à col de cygne","Carafe à café froid","Verre à double paroi","Filtres à café","Cuillère doseuse","Pichet à lait","Porte-filtre en céramique","Brosse de nettoyage","Balance numérique","Plateau en bois","Mug en céramique","Boîte à café"],"aliases":{"id":["Réf","Ref","Référence article","Référence produit","Code article","Code produit","Reference"],"price":["Prix","Prix HT","Prix TTC","Tarif","PU"],"name":["Désignation","Nom","Produit","Article","Libellé"],"spec":["Modèle","Taille","Spécification"],"unit":["Unité de mesure"],"currency":["Monnaie"]}},"hi":{"language":"भाषा","offline":"ऑफ़लाइन","privacy":"फ़ाइलें इसी डिवाइस पर रहती हैं","help":"मदद","title":"मूल्य सूचियों की तुलना","subtitle":"पंक्तियों का क्रम बदलने पर भी उत्पाद कोड से कीमतों का मिलान करें।","sample":"उदाहरण देखें","clear":"हटाएँ","swap":"सूचियाँ आपस में बदलें","match":"मिलान का आधार","idMode":"उत्पाद कोड","specMode":"उत्पाद कोड और वेरिएंट","map":"कॉलम चुनें","hideMap":"कॉलम सेटिंग छिपाएँ","run":"तुलना करें","results":"नतीजे","demo":"उदाहरण","export":"Excel में निर्यात करें","filterStatus":"स्थिति के अनुसार फ़िल्टर करें","all":"सभी","only":"केवल अंतर","search":"कोड, नाम या वेरिएंट खोजें","sort":"नतीजों का क्रम","byStatus":"स्थिति के अनुसार","byRise":"सबसे अधिक बढ़ोतरी","byDrop":"सबसे अधिक गिरावट","byCode":"उत्पाद कोड के अनुसार","status":"स्थिति","id":"उत्पाद कोड","name":"उत्पाद का नाम","spec":"वेरिएंट","unit":"इकाई","currency":"मुद्रा","price":"इकाई मूल्य","itemSpec":"उत्पाद / वेरिएंट","oldPrice":"पुरानी कीमत","newPrice":"नई कीमत","delta":"अंतर","rate":"बदलाव %","rows":"पुरानी → नई पंक्ति","note":"टिप्पणी","oldLine":"पुरानी पंक्ति","newLine":"नई पंक्ति","oldRaw":"पुरानी कीमत (टेक्स्ट)","newRaw":"नई कीमत (टेक्स्ट)","oldSheet":"पुरानी शीट","newSheet":"नई शीट","prev":"पिछला","next":"अगला","fine":"कीमतें फ़ाइलों में दी गई इकाइयों में हैं। गुम उत्पाद का मिलान नई सूची में नहीं हुआ। जाँच के लिए मूल पंक्तियाँ गिनी जाती हैं। निर्यात में फ़िल्टर किए गए सभी पेज शामिल हैं।","empty":"दोनों मूल्य सूचियाँ चुनें या उदाहरण देखें। आप नमूना फ़ाइलों में बदलाव भी कर सकते हैं।","examples":"नमूने डाउनलोड करें","footer":"ऑफ़लाइन · मूल्य सूचियाँ सेव नहीं होतीं","close":"बंद करें","oldExample":"पुराना नमूना डाउनलोड करें","newExample":"नया नमूना डाउनलोड करें","help1":"दोनों ओर एक-एक XLSX, CSV या TSV फ़ाइल चुनें या खींचकर छोड़ें। हर फ़ाइल अधिकतम 12 MB की हो सकती है। Chrome या Edge का नया संस्करण इस्तेमाल करें।","help2":"शीट, शीर्षक पंक्ति, उत्पाद कोड और इकाई मूल्य जाँचें। नाम, वेरिएंट, इकाई और मुद्रा वैकल्पिक हैं। छिपी पंक्तियाँ भी शामिल होती हैं।","help3":"कोड में बड़े और छोटे अक्षरों का अंतर और शुरुआती शून्य बनाए रखे जाते हैं। दोनों सिरों से खाली जगह हटती है। ज़रूरत हो तो वेरिएंट भी मिलाएँ। दोहराए गए या खाली कोड और अमान्य कीमतें जाँचें।","help4":"इकाई, मुद्रा और कर का आधार समान रखें। कीमत ऋणात्मक न हो। दशमलव से पहले अधिकतम 9 और बाद में 6 अंक रखें। टेक्स्ट में हर भाषा के लिए 1,234.56 का प्रारूप इस्तेमाल करें। ¥ और 元 का अर्थ CNY है और $ का USD। फ़ॉर्मूलों को मान के रूप में पेस्ट करें।","help5":"फ़िल्टर लगाने के लिए स्थिति पर क्लिक करें और हटाने के लिए फिर से क्लिक करें। निर्यात में सभी फ़िल्टर किए गए पेज और मूल पंक्ति क्रमांक शामिल होते हैं। पुरानी कीमत शून्य हो तो प्रतिशत नहीं निकाला जाता।","help6":"इंस्टॉल करने या इंटरनेट की ज़रूरत नहीं है। पेज दोबारा लोड करने पर चुनी हुई फ़ाइलें हट जाती हैं। उदाहरण का डेटा काल्पनिक है।","old":"पुरानी मूल्य सूची","new":"नई मूल्य सूची","choose":"फ़ाइल चुनें या यहाँ छोड़ें","pick":"फ़ाइल चुनें","replace":"बदलें","format":"Excel (.xlsx) / CSV / TSV · अधिकतम 12 MB","sheet":"शीट","summary":"पंक्तियाँ {n} · {id} / {price}","importFirst":"पहले फ़ाइल चुनें","header":"शीर्षक पंक्ति","row":"पंक्ति {n}","unset":"नहीं चुना","unnamed":"बिना नाम","loading":"पढ़ रहे हैं…","total":"कुल {n}","noMatches":"कोई नतीजा नहीं मिला","rise":"बढ़ोतरी","drop":"गिरावट","added":"नया","missing":"गुम","review":"जाँचें","unchanged":"कोई बदलाव नहीं","oneFile":"एक बार में एक फ़ाइल छोड़ें।","checkMap":"शीट, शीर्षक पंक्ति, उत्पाद कोड और इकाई मूल्य के कॉलम जाँचें।","importError":"“{side}” लोड नहीं हुई। {error}","needFiles":"दोनों मूल्य सूचियाँ चुनें।","noData":"शीर्षक के बाद डेटा नहीं है। शीट और शीर्षक पंक्ति जाँचें।","noPrices":"कोई कीमत नहीं मिली।","partial":"ये फ़ील्ड केवल एक सूची में चुने गए हैं ({fields})। जाँचें कि दोनों सूचियों की तुलना हो सकती है।","noPairs":"तुलना के लिए कोई कोड नहीं मिला। कॉलम, वेरिएंट और शुरुआती शून्य जाँचें।","exportError":"निर्यात नहीं हो सका। {error}","unknown":"फ़ाइल जाँचकर फिर कोशिश करें।","mappingError":"उत्पाद कोड और इकाई मूल्य सहित हर फ़ील्ड के लिए अलग कॉलम चुनें।","specError":"दोनों सूचियों में वेरिएंट का कॉलम चुनें।","noId":"उत्पाद कोड नहीं है","noSpec":"वेरिएंट नहीं है","invalidPrice":"इकाई मूल्य खाली या अमान्य है","symbolConflict":"कीमत का चिह्न मुद्रा से मेल नहीं खाता","currencyConflict":"मुद्राएँ अलग हैं","unitConflict":"इकाइयाँ अलग हैं","variantConflict":"वेरिएंट अलग हैं","incomplete":"इकाई, मुद्रा या वेरिएंट अधूरा है","zeroPrice":"पुरानी कीमत शून्य है। प्रतिशत उपलब्ध नहीं है।","duplicate":"एक से अधिक मिलान (पुराने {old}, नए {new})","encoding":"CSV के लिए UTF-8 या GB18030 इस्तेमाल करें।","tooManyCells":"डेटा बहुत ज़्यादा है। फ़ाइल को बाँटें।","unclosedQuote":"CSV में उद्धरण चिह्न बंद नहीं हुआ।","badBook":"एन्क्रिप्शन हटाकर .xlsx के रूप में सेव करें।","tooManyFiles":"बहुत अधिक प्रविष्टियाँ हैं। वर्कबुक बाँटें।","badDirectory":"वर्कबुक की डायरेक्टरी खराब है।","missingSheet":"शीट का डेटा नहीं है। Excel में दोबारा सेव करें।","compression":"शीट बहुत बड़ी है या कंप्रेशन समर्थित नहीं है। बाँटें या CSV में सेव करें।","damaged":"फ़ाइल खराब या अधूरी है।","invalidXml":"XML अमान्य या असमर्थित है।","sizeLimit":"फ़ाइल 12 MB से बड़ी है। पहले इसे बाँटें।","unsupported":".xlsx, .csv या .tsv इस्तेमाल करें। पहले .xls का प्रारूप बदलें।","noSheets":"कोई शीट नहीं मिली।","tooManyCols":"512 से अधिक कॉलम हैं। खाली कॉलम हटाएँ।","formula":"फ़ॉर्मूला मिला। मान के रूप में पेस्ट करें।","excelError":"Excel सेल में त्रुटि","formatError":"तारीख या प्रतिशत का प्रारूप","longId":"लंबे कोड टेक्स्ट के रूप में सेव करें","cellLimit":"सेल में अक्षर Excel की सीमा से अधिक हैं।","oldSample":"नमूना · नवंबर","newSample":"नमूना · दिसंबर","piece":"नग","box":"डिब्बा","pack":"100 नग","medium":"मध्यम","pending":"तय नहीं","products":["कॉफ़ी केतली","कोल्ड ब्रू जग","दोहरी दीवार वाला गिलास","कॉफ़ी फ़िल्टर","मापने का चम्मच","दूध का जग","सिरेमिक ड्रिपर","सफ़ाई ब्रश","डिजिटल तराज़ू","लकड़ी की ट्रे","सिरेमिक मग","कॉफ़ी का डिब्बा"],"aliases":{"id":["कोड","आइटम कोड","वस्तु कोड","उत्पाद संख्या","उत्पाद आईडी","सामान कोड"],"price":["कीमत","दर","भाव","मूल्य","प्रति इकाई मूल्य","इकाई कीमत"],"name":["उत्पाद","नाम","विवरण","आइटम का नाम"],"spec":["मॉडल","आकार","प्रकार","विनिर्देश"],"unit":["माप इकाई","यूनिट"],"currency":["मुद्रा कोड"]}},"pt-BR":{"language":"Idioma","offline":"Offline","privacy":"Os arquivos ficam neste dispositivo","help":"Ajuda","title":"Comparar listas de preços","subtitle":"Encontre produtos pelo código, mesmo que a ordem das linhas tenha mudado.","sample":"Ver exemplo","clear":"Limpar","swap":"Inverter listas","match":"Comparar por","idMode":"Código","specMode":"Código + variação","map":"Mapear colunas","hideMap":"Ocultar colunas","run":"Comparar","results":"Resultados","demo":"Exemplo","export":"Exportar para Excel","filterStatus":"Filtrar por status","all":"Todos","only":"Só diferenças","search":"Código, nome ou variação","sort":"Ordenar resultados","byStatus":"Por status","byRise":"Maior aumento","byDrop":"Maior queda","byCode":"Por código","status":"Status","id":"Código","name":"Nome do produto","spec":"Variação","unit":"Unidade","currency":"Moeda","price":"Preço unitário","itemSpec":"Produto / variação","oldPrice":"Preço anterior","newPrice":"Preço novo","delta":"Diferença","rate":"Variação %","rows":"Linha antiga → nova","note":"Observações","oldLine":"Linha antiga","newLine":"Linha nova","oldRaw":"Preço anterior (texto)","newRaw":"Preço novo (texto)","oldSheet":"Planilha anterior","newSheet":"Planilha nova","prev":"Anterior","next":"Próxima","fine":"Os preços usam as unidades dos arquivos. Um item ausente não foi encontrado na nova lista. A contagem para revisão considera cada linha original. A exportação inclui todas as páginas filtradas.","empty":"Escolha duas listas ou carregue o exemplo. Você também pode editar os arquivos de exemplo.","examples":"Baixar exemplos","footer":"Funciona offline · Nenhuma lista é armazenada","close":"Fechar","oldExample":"Baixar lista anterior","newExample":"Baixar lista nova","help1":"Escolha ou arraste um arquivo XLSX, CSV ou TSV de até 12 MB para cada lado. Use uma versão recente do Chrome ou Edge.","help2":"Confira a planilha, a linha de cabeçalho, o código e o preço unitário. Nome, variação, unidade e moeda são opcionais. Linhas ocultas são incluídas.","help3":"Os códigos diferenciam maiúsculas de minúsculas. Zeros à esquerda são mantidos e espaços nas pontas são removidos. Inclua a variação quando necessário. Confira duplicatas, códigos vazios e preços inválidos.","help4":"Use as mesmas unidades, moedas e bases tributárias. Os preços devem ser não negativos, com até 9 dígitos inteiros e 6 decimais. Em texto, use sempre 1,234.56 com ponto decimal. ¥ e 元 indicam CNY, $ indica USD. Cole as fórmulas como valores.","help5":"Clique em um status para filtrar e clique novamente para cancelar. O Excel inclui todas as páginas filtradas e as linhas de origem. Preços iniciais iguais a zero não têm variação percentual.","help6":"Dispensa instalação e conexão. Recarregue a página para limpar os arquivos da sessão. Os dados de exemplo são fictícios.","old":"Lista anterior","new":"Lista nova","choose":"Escolha ou solte um arquivo","pick":"Escolher","replace":"Substituir","format":"Excel (.xlsx) / CSV / TSV · Até 12 MB","sheet":"Planilha","summary":"Linhas {n} · {id} / {price}","importFirst":"Escolha um arquivo","header":"Cabeçalho","row":"Linha {n}","unset":"Não selecionado","unnamed":"Sem título","loading":"Lendo…","total":"Total {n}","noMatches":"Nenhum resultado","rise":"Aumento","drop":"Queda","added":"Adicionado","missing":"Ausente","review":"Revisar","unchanged":"Sem alteração","oneFile":"Solte um arquivo por vez.","checkMap":"Confira a planilha, o cabeçalho, o código e o preço unitário.","importError":"Não foi possível importar “{side}”. {error}","needFiles":"Escolha as duas listas de preços.","noData":"Não há dados após o cabeçalho. Confira a planilha e o cabeçalho.","noPrices":"Nenhum preço encontrado.","partial":"Campos mapeados em apenas uma lista ({fields}). Confira se os dados são comparáveis.","noPairs":"Nenhum código comparável. Confira as colunas, variações e zeros à esquerda.","exportError":"Falha ao exportar. {error}","unknown":"Confira o arquivo e tente novamente.","mappingError":"Escolha colunas distintas para cada campo, incluindo código e preço unitário.","specError":"Selecione a coluna de variação nas duas listas.","noId":"Código ausente","noSpec":"Variação ausente","invalidPrice":"Preço unitário ausente ou inválido","symbolConflict":"Símbolo incompatível com a moeda","currencyConflict":"Moedas diferentes","unitConflict":"Unidades diferentes","variantConflict":"Variações diferentes","incomplete":"Falta unidade, moeda ou variação","zeroPrice":"Preço anterior igual a zero. Percentual indisponível.","duplicate":"Código duplicado (anterior {old}, novo {new})","encoding":"Use UTF-8 ou GB18030 no CSV.","tooManyCells":"Muitos dados. Divida o arquivo.","unclosedQuote":"Aspas não fechadas no CSV.","badBook":"Remova a criptografia e salve como .xlsx.","tooManyFiles":"Muitos itens. Divida a pasta de trabalho.","badDirectory":"Diretório da pasta de trabalho danificado.","missingSheet":"Dados ausentes. Salve novamente no Excel.","compression":"Planilha grande demais ou compactação incompatível. Divida ou salve como CSV.","damaged":"Arquivo danificado ou incompleto.","invalidXml":"XML inválido ou incompatível.","sizeLimit":"O arquivo excede 12 MB. Divida-o.","unsupported":"Use .xlsx, .csv ou .tsv. Converta .xls primeiro.","noSheets":"Nenhuma planilha encontrada.","tooManyCols":"Mais de 512 colunas. Remova as colunas não usadas.","formula":"Fórmula encontrada. Cole como valores.","excelError":"Erro de célula do Excel","formatError":"Formato de data ou porcentagem","longId":"Salve códigos longos como texto","cellLimit":"Uma célula excede o limite de caracteres do Excel.","oldSample":"Exemplo · Novembro","newSample":"Exemplo · Dezembro","piece":"un.","box":"caixa","pack":"100 un.","medium":"Médio","pending":"A definir","products":["Chaleira bico de ganso","Jarra de café frio","Copo de parede dupla","Filtros de café","Colher medidora","Leiteira","Porta-filtro de cerâmica","Escova de limpeza","Balança digital","Bandeja de madeira","Caneca de cerâmica","Pote de café"],"aliases":{"id":["Código do produto","Código do item","Referência","Cód","Codigo"],"price":["Preço","Valor unitário","Valor","Custo unitário","Preco unitario"],"name":["Descrição","Produto","Nome"],"spec":["Modelo","Tamanho","Especificação"],"unit":["Unidade de medida","UN"],"currency":["Código da moeda"]}},"zh-CN":{"language":"语言","offline":"离线版","privacy":"文件仅在本机处理","help":"使用说明","title":"报价对比","subtitle":"按货号匹配两期报价，表格换了顺序也能对上。","sample":"载入示例","clear":"清空","swap":"交换新旧报价","match":"匹配方式","idMode":"按货号","specMode":"货号 + 规格","map":"调整列对应关系","hideMap":"收起列设置","run":"开始对比","results":"对比结果","demo":"示例数据","export":"导出 Excel","filterStatus":"按状态筛选","all":"全部","only":"仅看差异","search":"搜索货号、品名、规格","sort":"排序","byStatus":"按状态排序","byRise":"涨幅优先","byDrop":"降幅优先","byCode":"按货号排序","status":"状态","id":"货号","name":"品名","spec":"规格","unit":"单位","currency":"币种","price":"单价","itemSpec":"品名 / 规格","oldPrice":"原单价","newPrice":"新单价","delta":"差额","rate":"涨跌幅","rows":"原行 → 新行","note":"说明","oldLine":"原行号","newLine":"新行号","oldRaw":"原单价文本","newRaw":"新单价文本","oldSheet":"原工作表","newSheet":"新工作表","prev":"上一页","next":"下一页","fine":"金额沿用表内计价口径。缺失表示新表中未匹配到该项，待核对按原始行保留。导出范围跟随当前筛选，包含所有页。","empty":"请导入原报价和新报价。也可以先载入示例，或下载两份样表自行修改。","examples":"下载两份样表","footer":"离线可用 · 不存储报价记录","close":"关闭","oldExample":"下载原报价样表","newExample":"下载新报价样表","help1":"两侧分别选择或拖入 XLSX、CSV 或 TSV 文件。每个文件最大 12 MB，建议使用新版 Chrome 或 Edge。","help2":"选择工作表，检查表头行、货号和单价。可选配品名、规格、单位、币种。每次比对一个工作表，包含隐藏行。","help3":"货号匹配忽略首尾空格，保留大小写和前导零。一货多规格请选择「货号 + 规格」。重复项、空货号和不确定价格需人工核对。","help4":"请先统一计价单位、币种和含税口径。只比较非负单价，最多 9 位整数、6 位小数。各语言的文本价格均按 1,234.56 解析。¥ 和元按人民币、$ 按美元识别。公式请先粘贴为值。","help5":"点击状态卡片可以筛选，再点一次取消。导出筛选后的全部页，包含原文件行号。原价为零时不计算百分比。","help6":"无需联网或安装。刷新页面即清空已选文件。示例数据均为虚构。","old":"原报价","new":"新报价","choose":"点击选择或拖入文件","pick":"选择文件","replace":"更换文件","format":"Excel (.xlsx) / CSV / TSV · 最大 12 MB","sheet":"工作表","summary":"{n} 行 · {id} / {price}","importFirst":"请先导入文件","header":"表头行","row":"第 {n} 行","unset":"未选择","unnamed":"未命名","loading":"正在读取…","total":"共 {n} 条","noMatches":"没有符合条件的记录","rise":"涨价","drop":"降价","added":"新增","missing":"缺失","review":"待核对","unchanged":"持平","oneFile":"每个区域请只放一个文件。","checkMap":"请检查工作表、表头行和货号、单价列。","importError":"无法导入「{side}」。{error}","needFiles":"请分别导入原报价和新报价。","noData":"表头后没有数据，请更换工作表或表头行。","noPrices":"未找到报价记录。","partial":"只有一侧选择了{fields}，请确认口径一致。","noPairs":"没有可直接比较的同货号记录，请检查列对应关系、规格与前导零。","exportError":"导出失败。{error}","unknown":"请检查文件后重试。","mappingError":"请选择货号和单价，并确保每个字段对应不同的列。","specError":"按规格匹配时，两张表都需要选择规格列。","noId":"缺少货号","noSpec":"缺少规格","invalidPrice":"单价为空或格式异常","symbolConflict":"单价符号与币种不一致","currencyConflict":"币种不同","unitConflict":"计价单位不同","variantConflict":"规格不同","incomplete":"单位、币种或规格缺项","zeroPrice":"原价为零，未计算涨跌幅","duplicate":"重复匹配项（旧 {old} 行，新 {new} 行）","encoding":"请使用 UTF-8 或 GB18030 编码的 CSV 文件。","tooManyCells":"数据量过大，请先拆分表格。","unclosedQuote":"CSV 引号未闭合，请检查文件。","badBook":"无法读取工作簿。请先解密，另存为 .xlsx。","tooManyFiles":"工作簿包含的文件过多，请拆分后重试。","badDirectory":"工作簿目录损坏。","missingSheet":"找不到表格数据，请用 Excel 重新保存。","compression":"工作表过大或压缩方式不支持，请拆分或另存为 CSV。","damaged":"文件损坏或数据不完整。","invalidXml":"工作簿 XML 格式无效或不支持。","sizeLimit":"文件超过 12 MB，请先拆分。","unsupported":"请用 .xlsx、.csv 或 .tsv 文件，.xls 需先另存。","noSheets":"未发现工作表。","tooManyCols":"工作表超过 512 列，请删除空白格式列。","formula":"含公式，请先粘贴为值","excelError":"Excel 错误值","formatError":"含日期或百分比格式","longId":"长编号请存为文本","cellLimit":"导出内容超过 Excel 单元格长度限制。","oldSample":"示例 · 咖啡器具 11 月","newSample":"示例 · 咖啡器具 12 月","piece":"件","box":"盒","pack":"100 片","medium":"中号","pending":"待定","products":["便携手冲壶","冷萃分享壶","双层玻璃杯","手冲滤纸","咖啡量勺","不锈钢奶缸","陶瓷滤杯","清洁毛刷","电子秤","木质托盘","陶瓷马克杯","密封咖啡罐"],"aliases":{"id":["款号","货品编码"],"price":["进货价","销售单价"]}},"zh-TW":{"language":"語言","offline":"離線版","privacy":"檔案只在本機處理","help":"使用說明","title":"報價比對","subtitle":"依貨號比對兩期報價，即使列的順序不同也能配對。","sample":"載入範例","clear":"清除","swap":"交換新舊報價","match":"比對方式","idMode":"依貨號","specMode":"貨號 + 規格","map":"設定欄位對應","hideMap":"收合欄位設定","run":"開始比對","results":"比對結果","demo":"範例資料","export":"匯出 Excel","filterStatus":"依狀態篩選","all":"全部","only":"只看差異","search":"搜尋貨號、品名、規格","sort":"排序","byStatus":"依狀態排序","byRise":"漲幅由大到小","byDrop":"跌幅由大到小","byCode":"依貨號排序","status":"狀態","id":"貨號","name":"品名","spec":"規格","unit":"單位","currency":"幣別","price":"單價","itemSpec":"品名 / 規格","oldPrice":"原單價","newPrice":"新單價","delta":"差額","rate":"漲跌幅","rows":"原列 → 新列","note":"說明","oldLine":"原列號","newLine":"新列號","oldRaw":"原單價文字","newRaw":"新單價文字","oldSheet":"原工作表","newSheet":"新工作表","prev":"上一頁","next":"下一頁","fine":"價格沿用原表的計價方式。缺少表示在新表中找不到對應項目。待確認以原始列數計算。匯出範圍包含篩選後的所有頁面。","empty":"請匯入原報價和新報價，也可以先載入範例，或下載兩份範例檔自行修改。","examples":"下載兩份範例檔","footer":"可離線使用 · 不儲存報價紀錄","close":"關閉","oldExample":"下載原報價範例","newExample":"下載新報價範例","help1":"在兩側分別選取或拖入 XLSX、CSV 或 TSV 檔案。每個檔案上限 12 MB，建議使用新版 Chrome 或 Edge。","help2":"選取工作表，檢查標題列、貨號和單價。品名、規格、單位、幣別為選填。每次比對一對工作表，包含隱藏列。","help3":"貨號會去除頭尾空白，區分大小寫並保留開頭的零。同一貨號有多種規格時請選「貨號 + 規格」。請確認重複項目、空白貨號與無效價格。","help4":"請先統一計價單位、幣別與含稅方式。單價須為非負數，最多 9 位整數、6 位小數。各語言的文字價格均以 1,234.56 格式解析。¥ 和元視為人民幣，$ 視為美元。請將公式貼上為值。","help5":"按一下狀態卡片即可篩選，再按一次取消。匯出篩選後的所有頁面，包含原始列號。原價為零時不計算百分比。","help6":"不需連網或安裝。重新整理頁面就會清除已選取的檔案。範例資料均為虛構。","old":"原報價","new":"新報價","choose":"點選或拖入檔案","pick":"選取檔案","replace":"更換檔案","format":"Excel (.xlsx) / CSV / TSV · 上限 12 MB","sheet":"工作表","summary":"{n} 列 · {id} / {price}","importFirst":"請先匯入檔案","header":"標題列","row":"第 {n} 列","unset":"未選取","unnamed":"未命名","loading":"讀取中…","total":"共 {n} 筆","noMatches":"沒有符合條件的資料","rise":"漲價","drop":"降價","added":"新增","missing":"缺少","review":"待確認","unchanged":"持平","oneFile":"每個區域請只放一個檔案。","checkMap":"請檢查工作表、標題列、貨號和單價欄位。","importError":"無法匯入「{side}」。{error}","needFiles":"請分別匯入原報價和新報價。","noData":"標題列下方沒有資料，請更換工作表或標題列。","noPrices":"找不到報價紀錄。","partial":"只有一側選取了{fields}，請確認計價方式一致。","noPairs":"沒有可直接比對的相同貨號，請檢查欄位、規格和開頭的零。","exportError":"匯出失敗。{error}","unknown":"請檢查檔案後再試。","mappingError":"請選取貨號和單價，且每個欄位須對應不同的欄。","specError":"依規格比對時，兩份報價都需要選取規格欄。","noId":"缺少貨號","noSpec":"缺少規格","invalidPrice":"單價空白或格式錯誤","symbolConflict":"價格符號與幣別不符","currencyConflict":"幣別不同","unitConflict":"計價單位不同","variantConflict":"規格不同","incomplete":"單位、幣別或規格不完整","zeroPrice":"原價為零，未計算漲跌幅","duplicate":"重複配對（舊表 {old} 列，新表 {new} 列）","encoding":"請使用 UTF-8 或 GB18030 編碼的 CSV 檔案。","tooManyCells":"資料量過大，請先拆分檔案。","unclosedQuote":"CSV 引號未成對。","badBook":"請先解除加密，再另存為 .xlsx。","tooManyFiles":"活頁簿內含太多檔案，請拆分後再試。","badDirectory":"活頁簿目錄損毀。","missingSheet":"找不到工作表資料，請用 Excel 重新儲存。","compression":"工作表過大或不支援此壓縮方式，請拆分或另存為 CSV。","damaged":"檔案損毀或不完整。","invalidXml":"活頁簿 XML 格式無效或不支援。","sizeLimit":"檔案超過 12 MB，請先拆分。","unsupported":"請使用 .xlsx、.csv 或 .tsv 檔案，.xls 須先轉檔。","noSheets":"找不到工作表。","tooManyCols":"工作表超過 512 欄，請刪除多餘的欄。","formula":"含公式，請先貼上為值","excelError":"Excel 儲存格錯誤","formatError":"包含日期或百分比格式","longId":"長編號請存為文字","cellLimit":"匯出內容超過 Excel 儲存格的字數上限。","oldSample":"範例 · 咖啡器具 11 月","newSample":"範例 · 咖啡器具 12 月","piece":"件","box":"盒","pack":"100 張","medium":"中型","pending":"待定","products":["手沖壺","冷萃分享壺","雙層玻璃杯","手沖濾紙","咖啡量匙","不鏽鋼奶缸","陶瓷濾杯","清潔刷","電子秤","木製托盤","陶瓷馬克杯","咖啡密封罐"],"aliases":{"id":["商品編號","商品編碼","產品編號","產品編碼","物料編碼","料號","貨品編號","編號","商品貨號","編碼","產品代碼","品號"],"price":["報價","新單價","原單價","含稅單價","未稅單價","價格","採購價","採購單價","供貨價"],"name":["名稱","商品名稱","產品名稱","物料名稱","產品","品項"],"spec":["規格型號","型號","包裝規格"],"unit":["計價單位","計量單位"],"currency":["幣種","貨幣"]}}};
+// Locale selection is independent of price parsing and column detection.
+const I18n=(()=>{
+  const names={
+    en:'English','zh-CN':'简体中文','zh-TW':'繁體中文',ar:'العربية',
+    hi:'हिन्दी',fr:'Français','pt-BR':'Português (Brasil)',de:'Deutsch'
+  };
+  function resolve(preferences){
+    for(const tag of preferences){
+      const [lang,...parts]=String(tag).toLowerCase().replaceAll('_','-').split('-');
+      if(lang==='zh'){
+        if(parts.includes('hans'))return 'zh-CN';
+        return parts.some(p=>['hant','tw','hk','mo'].includes(p))?'zh-TW':'zh-CN';
+      }
+      if(lang==='pt')return 'pt-BR';
+      if(Object.hasOwn(names,lang))return lang;
+    }
+    return 'en';
+  }
+  const key='quote-diff.language';
+  function initial(){
+    try{
+      const saved=localStorage.getItem(key);
+      if(Object.hasOwn(names,saved))return saved;
+    }catch{} // Some file:// contexts block storage.
+    return resolve(navigator.languages?.length?navigator.languages:[navigator.language]);
+  }
+  function remember(value){
+    try{localStorage.setItem(key,value)}catch{}
+  }
+  function translate(pack,key,values={}){
+    const pattern=Object.hasOwn(pack,key)&&typeof pack[key]==='string'?pack[key]:pack.unknown;
+    return pattern.replace(/\{(\w+)\}/g,(_,k)=>values[k]??'');
+  }
+  return {names,resolve,initial,remember,translate};
+})();
+if(typeof module!=='undefined')module.exports=I18n;
+
 /* Quote Diff · price comparisons use exact millionths, never rounded input. */
 const Quote = (() => {
-  const kinds = ['涨价','降价','新增','缺失','待核对','持平'];
+  const kinds = ['rise','drop','added','missing','review','unchanged'];
   const fields = {
     id: ['货号','商品编号','商品编码','产品编号','产品编码','物料编码','物料号','货品编号','商品货号','编码','SKU','SKU编码','Item ID','Item No','Item Code','Product ID','Code','ID'],
     price: ['单价','报价','新单价','原单价','含税单价','未税单价','价格','采购价','采购单价','供货价','Unit Price','Price','Cost'],
@@ -191,12 +270,16 @@ const Quote = (() => {
   };
   const clean = v => String(v ?? '').trim();
   const header = v => clean(v).normalize('NFKC').toLowerCase().replace(/\([^()]*\)|[\s_.:*-]/g,'');
+  const aliases=Object.fromEntries(Object.entries(fields).map(([key,names])=>[key,new Set(names.map(header))]));
+  // Recognize imported headers independently of the interface language.
+  function registerHeaders(pack) {
+    for(const key of Object.keys(fields)) {
+      for(const name of [pack[key],...(pack.aliases[key]??[])]) aliases[key].add(header(name));
+    }
+  }
   function columns(row) {
     const names = Array.from(row,header);
-    return Object.fromEntries(Object.entries(fields).map(([k,alts]) => {
-      const valid = alts.map(header);
-      return [k,names.findIndex(n=>valid.includes(n))];
-    }));
+    return Object.fromEntries(Object.entries(aliases).map(([k,valid])=>[k,names.findIndex(n=>valid.has(n))]));
   }
   function detect(rows) {
     const candidates = rows.slice(0,50).map((r,i)=>{
@@ -238,17 +321,17 @@ const Quote = (() => {
       const {rows,cols,start}=source;
       const active=Object.values(cols).filter(v=>v>=0);
       if (!(cols.id>=0 && cols.price>=0) || new Set(active).size!==active.length)
-        throw Error('请选择货号和单价，并确保每个字段对应不同的列。');
-      if (withSpec && !(cols.spec>=0)) throw Error('按规格匹配时，两张表都需要选择规格列。');
+        throw Error('mappingError');
+      if (withSpec && !(cols.spec>=0)) throw Error('specError');
       for (const row of rows.slice(start+1)) {
         const get=k=>clean(row.cells[cols[k]]);
         if (!row.cells.some(clean)) continue;
         const item={line:row.line,id:get('id'),name:get('name'),spec:get('spec'),unit:get('unit'),
           raw:get('price'),price:money(get('price')),currency:unitCode(get('currency'))};
-        const note = row.errors?.filter(e=>active.includes(e.col)).map(e=>e.message).join('、');
+        const issues = row.errors?.filter(e=>active.includes(e.col)).map(e=>e.message);
         const p=item.price;
-        item.problem = note || (!item.id?'缺少货号':withSpec&&!item.spec?'缺少规格':!p?'单价为空或格式异常':
-          p.currency&&item.currency&&item.currency!==p.currency?'单价符号与币种不一致':'');
+        item.problem = issues?.length ? [...new Set(issues)] : (!item.id?'noId':withSpec&&!item.spec?'noSpec':!p?'invalidPrice':
+          p.currency&&item.currency&&item.currency!==p.currency?'symbolConflict':'');
         item.currency ||= p?.currency || '';
         const key=(!item.id || withSpec&&!item.spec) ? Symbol() : JSON.stringify([item.id,withSpec?item.spec:'']);
         if (!groups.has(key)) groups.set(key,[[],[]]);
@@ -259,20 +342,20 @@ const Quote = (() => {
       const p=x?.price?.n,q=y?.price?.n;
       reason ||= x?.problem || y?.problem || '';
       if (x && y && !reason) {
-        if (x.currency && y.currency && x.currency!==y.currency) reason='币种不同';
-        else if (x.unit && y.unit && x.unit!==y.unit) reason='计价单位不同';
-        else if (x.spec && y.spec && x.spec!==y.spec) reason='规格不同';
-        else if (['unit','currency','spec'].some(k=>a.cols[k]>=0&&b.cols[k]>=0&&!!x[k]!==!!y[k])) reason='单位、币种或规格缺项';
+        if (x.currency && y.currency && x.currency!==y.currency) reason='currencyConflict';
+        else if (x.unit && y.unit && x.unit!==y.unit) reason='unitConflict';
+        else if (x.spec && y.spec && x.spec!==y.spec) reason='variantConflict';
+        else if (['unit','currency','spec'].some(k=>a.cols[k]>=0&&b.cols[k]>=0&&!!x[k]!==!!y[k])) reason='incomplete';
       }
       const d=!reason && x && y?q-p:null;
       const kind=reason?4:!x?2:!y?3:d>0n?0:d<0n?1:5;
       const pair=k=>x?.[k]&&y?.[k]&&x[k]!==y[k]?x[k]+' → '+y[k]:y?.[k]||x?.[k]||'';
       out.push({kind,id:pair('id'),name:pair('name'),spec:pair('spec'),unit:pair('unit'),currency:pair('currency'),
-        old:x,new:y,p,q,d,rate:percent(d,p),reason:reason || (d!=null&&!p?'原价为零，未计算涨跌幅':'')});
+        old:x,new:y,p,q,d,rate:percent(d,p),reason:reason || (d!=null&&!p?'zeroPrice':'')});
     }
     for (const [xs,ys] of groups.values()) {
       if (xs.length>1 || ys.length>1) {
-        const reason='重复匹配项（旧 '+xs.length+' 行，新 '+ys.length+' 行）';
+        const reason={key:'duplicate',old:xs.length,new:ys.length};
         for (const x of xs) emit(x,null,reason);
         for (const y of ys) emit(null,y,reason);
       } else emit(xs[0],ys[0]);
@@ -282,7 +365,7 @@ const Quote = (() => {
 
   function parseCSV(text) {
     text=text.replace(/^\uFEFF/,'');
-    if (text.includes('\0')) throw Error('请使用 UTF-8 或 GB18030 编码的 CSV 文件。');
+    if (text.includes('\0')) throw Error('encoding');
     // A title may occupy line one. Prefer the delimiter with a consistent
     // column count across lines, ignoring quoted fields (including newlines).
     const sample=text.slice(0,32768).replace(/"(?:[^"]|"")*"/g,'').split(/\r\n?|\n/,50);
@@ -302,7 +385,7 @@ const Quote = (() => {
     const rows=[];
     let cells=[],v='',quoted=false,line=1,begin=1,total=0;
     function field() {
-      if (++total>400000 || cells.length>=512) throw Error('数据量过大，请先拆分表格。');
+      if (++total>400000 || cells.length>=512) throw Error('tooManyCells');
       cells.push(v);v='';
     }
     for (let i=0;i<text.length;i++) {
@@ -319,11 +402,11 @@ const Quote = (() => {
         cells=[];begin=++line;
       } else v+=c;
     }
-    if (quoted) throw Error('CSV 引号未闭合，请检查文件。');
+    if (quoted) throw Error('unclosedQuote');
     field();if(cells.some(clean))rows.push({cells,line:begin});
     return rows;
   }
-  return {kinds,columns,detect,compare,number,percent,money,parseCSV};
+  return {kinds,registerHeaders,columns,detect,compare,number,percent,money,parseCSV};
 })();
 if (typeof module!=='undefined') module.exports=Quote;
 
@@ -345,12 +428,12 @@ const Book = (() => {
     const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
     let pos=bytes.length-22;
     while(pos>=0 && pos>=bytes.length-65557 && u32(pos)!==0x06054b50) pos--;
-    if(pos<0 || pos<bytes.length-65557) throw Error('无法读取此工作簿。请先解密，另存为 .xlsx。');
+    if(pos<0 || pos<bytes.length-65557) throw Error('badBook');
     const count=u16(pos+10), index=new Map();
     pos=u32(pos+16);
-    if(count>5000) throw Error('工作簿包含的文件过多，请拆分后重试。');
+    if(count>5000) throw Error('tooManyFiles');
     for(let i=0;i<count;i++) {
-      if(u32(pos)!==0x02014b50) throw Error('工作簿目录损坏。');
+      if(u32(pos)!==0x02014b50) throw Error('badDirectory');
       const next=pos+46+u16(pos+28);
       const name=dec.decode(bytes.subarray(pos+46,next));
       index.set(name,{at:u32(pos+42),length:u32(pos+20),size:u32(pos+24),method:u16(pos+10),sum:u32(pos+16)});
@@ -359,10 +442,10 @@ const Book = (() => {
     return async function read(path,optional=false) {
       const entry=index.get(path);
       if (!entry && optional) return null;
-      if (!entry) throw Error('找不到表格数据，请用 Excel 重新保存。');
+      if (!entry) throw Error('missingSheet');
       const {at,length,size,method,sum}=entry;
       if(size>24*1024*1024 || ![0,8].includes(method) || u32(at)!==0x04034b50)
-        throw Error('工作表过大或压缩方式不支持，请拆分或另存为 CSV。');
+        throw Error('compression');
       const offset=at+30+u16(at+26)+u16(at+28);
       const compressed=bytes.subarray(offset,offset+length);
       let data=compressed;
@@ -373,16 +456,16 @@ const Book = (() => {
         while(true){
           const {done,value}=await reader.read();
           if(done) break;
-          if(n+value.length>size) {await reader.cancel();throw Error('压缩长度异常。')}
+          if(n+value.length>size) {await reader.cancel();throw Error('damaged')}
           data.set(value,n);n+=value.length;
         }
-        if(n!==size) throw Error('文件数据不完整。');
+        if(n!==size) throw Error('damaged');
       }
-      if(size!==data.length || crc(data)!==sum) throw Error('文件校验失败，请确认文件完整。');
+      if(size!==data.length || crc(data)!==sum) throw Error('damaged');
       const xml=dec.decode(data);
-      if(/<!DOCTYPE/i.test(xml)) throw Error('不支持此 XML 结构。');
+      if(/<!DOCTYPE/i.test(xml)) throw Error('invalidXml');
       const doc=new DOMParser().parseFromString(xml,'application/xml');
-      if(doc.getElementsByTagName('parsererror').length) throw Error('工作簿 XML 格式有误。');
+      if(doc.getElementsByTagName('parsererror').length) throw Error('invalidXml');
       return doc;
     };
   }
@@ -391,15 +474,15 @@ const Book = (() => {
   const rich=el=>all(el,'t').filter(t=>t.parentElement.localName!=='rPh').map(t=>t.textContent).join('');
   const colName=n=>n<26?String.fromCharCode(n+65):colName(Math.floor(n/26)-1)+colName(n%26);
   async function open(file) {
-    if(file.size>12*1024*1024) throw Error('文件超过 12 MB，请先拆分。');
+    if(file.size>12*1024*1024) throw Error('sizeLimit');
     const raw=new Uint8Array(await file.arrayBuffer());
     if(/\.(csv|tsv)$/i.test(file.name)) {
       let text;
       try {text=new TextDecoder('utf-8',{fatal:true}).decode(raw)} catch {text=new TextDecoder('gb18030').decode(raw)}
       const data=Quote.parseCSV(text);
-      return {names:['文本表格'],sheet:async()=>data};
+      return {names:[/\.csv$/i.test(file.name)?'CSV':'TSV'],sheet:async()=>data};
     }
-    if(!/\.xlsx$/i.test(file.name)) throw Error('请用 .xlsx、.csv 或 .tsv 文件，.xls 需先另存。');
+    if(!/\.xlsx$/i.test(file.name)) throw Error('unsupported');
     const read=entries(raw);
     const wb=await read('xl/workbook.xml'), rel=await read('xl/_rels/workbook.xml.rels');
     const refs=new Map(all(rel,'Relationship').filter(n=>attr(n,'Type').endsWith('/worksheet') && attr(n,'TargetMode')!=='External')
@@ -409,7 +492,7 @@ const Book = (() => {
       const target=refs.get(Array.from(s.attributes).find(a=>a.localName==='id')?.value);
       if(target) sheets.push({name:attr(s,'name'),path:target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'')});
     }
-    if(!sheets.length) throw Error('未发现工作表。');
+    if(!sheets.length) throw Error('noSheets');
     const strings=all(await read('xl/sharedStrings.xml',true),'si').map(rich);
     const styles=await read('xl/styles.xml',true);
     const formats=new Map(all(styles,'numFmt').map(f=>[attr(f,'numFmtId'),attr(f,'formatCode')]));
@@ -424,22 +507,22 @@ const Book = (() => {
       for(const r of all(doc,'row')){
         const cells=[],errors=[];
         for(const cell of all(r,'c')) {
-          if(++count>400000)throw Error('数据量过大，请拆分。');
+          if(++count>400000)throw Error('tooManyCells');
           const label=attr(cell,'r').match(/^[A-Z]+/)?.[0];
           const col=label?[...label].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1:cells.length;
-          if(col<0 || col>=512) throw Error('工作表超过 512 列，请删除空白格式列。');
+          if(col<0 || col>=512) throw Error('tooManyCols');
           const type=attr(cell,'t'),mask=masks[Number(attr(cell,'s'))]||'';
           let v=all(cell,'v')[0]?.textContent??'';
           if(type==='s') v=strings[Number(v)]??'';
           if(type==='inlineStr') v=rich(cell);
           if(all(cell,'f').length) {
-            errors.push({col,message:'含公式，请先粘贴为值'});
-            if(!v)v='[公式]';
-          } else if(type==='e') errors.push({col,message:'Excel 错误值'});
+            errors.push({col,message:'formula'});
+            if(!v)v='[ƒx]';
+          } else if(type==='e') errors.push({col,message:'excelError'});
           else if(v && (!type||type==='n')){
             if(/^0{2,30}$/.test(mask)&&/^\d+$/.test(v)) v=v.padStart(mask.length,'0');
-            if(/%|yy|dd|hh:|m\/d/i.test(mask)) errors.push({col,message:'含日期或百分比格式'});
-            if(/^[0-9]{16,}$/.test(v)) errors.push({col,message:'长编号请存为文本'});
+            if(/%|yy|dd|hh:|m\/d/i.test(mask)) errors.push({col,message:'formatError'});
+            if(/^[0-9]{16,}$/.test(v)) errors.push({col,message:'longId'});
           }
           cells[col]=v;
         }
@@ -474,18 +557,19 @@ const Book = (() => {
     return new Blob([...files,...directory,end.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   }
   const xml=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-  function workbook(rows,title='比对结果') {
+  function workbook(rows,title='Results',{report=false,rtl=false}={}) {
     const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
     const office='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
     const rel='http://schemas.openxmlformats.org/package/2006/relationships';
     const mime='application/vnd.openxmlformats-officedocument.spreadsheetml.';
     const fmt='<numFmts count="1"><numFmt numFmtId="164" formatCode="0.00####"/></numFmts>';
-    const sizes=rows[0].map(h=>/名称|说明|品名|匹配/.test(h)?32:/货号|编码|规格/.test(h)?22:15);
+    const sizes=rows[0].map((h,j)=>Math.max(16,Math.min(38,h.length+4),
+      report?[20,22,34,22,18,18,18,18,18,18,16,16,54,22,22,22,22][j]:[22,34,22,18,20][j]));
     const cells=rows.map((row,i)=>'<row r="'+(i+1)+'" ht="'+(i?20:26)+'" customHeight="1">'+row.map((v,j)=>{
       const key=' r="'+colName(j)+(i+1)+'"';
       if(v==null)return '';
-      if(typeof v==='number' && Number.isFinite(v))return '<c'+key+' s="'+(rows[0][j].includes('行号')?0:2)+'"><v>'+v+'</v></c>';
-      if(String(v).length>32767) throw Error('导出内容超过 Excel 单元格长度限制。');
+      if(typeof v==='number' && Number.isFinite(v))return '<c'+key+' s="'+(report&&(j===10||j===11)?0:2)+'"><v>'+v+'</v></c>';
+      if(String(v).length>32767) throw Error('cellLimit');
       return '<c'+key+' s="'+(i?0:1)+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
     }).join('')+'</row>').join('');
     return zip({
@@ -494,7 +578,7 @@ const Book = (() => {
       'xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+office+'"><sheets><sheet name="'+xml(title)+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
       'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+rel+'"><Relationship Id="rId1" Type="'+office+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+office+'/styles" Target="styles.xml"/></Relationships>',
       'xl/styles.xml':'<styleSheet xmlns="'+ns+'">'+fmt+'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF175B4C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-      'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>'+sizes.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+cells+'</sheetData><autoFilter ref="A1:'+colName(sizes.length-1)+rows.length+'"/></worksheet>'
+      'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0" rightToLeft="'+(rtl?1:0)+'"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>'+sizes.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+cells+'</sheetData><autoFilter ref="A1:'+colName(sizes.length-1)+rows.length+'"/></worksheet>'
     });
   }
   return {open,workbook,colName};
@@ -502,34 +586,60 @@ const Book = (() => {
 
 'use strict';
 const $=id=>document.getElementById(id);
-const parts=['a','b'], names=['原报价','新报价'];
-const labels={id:'货号 *',price:'单价 *',name:'品名',spec:'规格',unit:'单位',currency:'币种'};
+const parts=['a','b'], fields=['id','price','name','spec','unit','currency'];
 const icons=['↑','↓','+','−','!','＝'];
-const base=[
- ['货号','品名','规格','单位','单价'],
- ['0007','便携手冲壶','600 ml','只',136],
- ['0009','冷萃分享壶','1 L','只',61.5],
- ['0011','双层玻璃杯','250 ml','只',24.8],
- ['0014','手冲滤纸','100 片','盒',19],
- ['0018','咖啡量勺','10 g','把',6.5],
- ['0023','不锈钢奶缸','350 ml','只',38],
- ['0025','陶瓷滤杯','01 号','只',42],
- ['0028','清洁毛刷','中号','把',9],
- ['0030','电子秤','2 kg','台',85],
- ['0031','木质托盘','24 cm','个',31],
- ['0033','陶瓷马克杯','300 ml','只',17.5]
-];
-const samples=[base,[base[0],base[3],base[7],['0036','密封咖啡罐','500 g','只',52],
-  [...base[1].slice(0,4),148],[...base[2].slice(0,4),58.5],base[6],
-  [...base[4].slice(0,4),21],base[8],[...base[9].slice(0,4),79],
-  [...base[10].slice(0,4),32.5],[...base[11].slice(0,4),'待定']]];
+for(const pack of Object.values(locales))Quote.registerHeaders(pack);
+let lang=I18n.initial(), words=locales[lang];
+const t=(key,values)=>I18n.translate(words,key,values);
+const side=i=>t(i?'new':'old');
+const fmt=n=>n.toLocaleString(lang);
+const rtl=()=>lang==='ar';
+const listText=keys=>keys.map(k=>t(k)).join(lang.startsWith('zh')?'、':rtl()?'، ':', ');
+function reasonText(reason){
+  if(!reason)return '';
+  if(Array.isArray(reason))return listText(reason);
+  return typeof reason==='object'?t(reason.key,reason):t(reason);
+}
+function samples(){
+  const product=(i,id,spec,price)=>[id,words.products[i],spec,t(i===3?'box':'piece'),price];
+  const base=[
+    ['id','name','spec','unit','price'].map(k=>t(k)),
+    product(0,'0007','600 ml',136),product(1,'0009','1 L',61.5),
+    product(2,'0011','250 ml',24.8),product(3,'0014',t('pack'),19),
+    product(4,'0018','10 g',6.5),product(5,'0023','350 ml',38),
+    product(6,'0025','01',42),product(7,'0028',t('medium'),9),
+    product(8,'0030','2 kg',85),product(9,'0031','24 cm',31),
+    product(10,'0033','300 ml',17.5)
+  ];
+  const change=(i,price)=>[...base[i].slice(0,4),price];
+  return [base,[base[0],base[3],base[7],product(11,'0036','500 g',52),
+    change(1,148),change(2,58.5),base[6],change(4,21),base[8],change(9,79),
+    change(10,32.5),change(11,t('pending'))]];
+}
+function demoData(i){
+  return {
+    name:t(i?'newSample':'oldSample')+'.xlsx',
+    rows:samples()[i].map((cells,j)=>({cells,line:j+1})),
+    book:{names:[side(i)]},sheetIndex:0,demo:true,sampleIndex:i
+  };
+}
 const slots=[null,null], versions=[0,0];
 let results=[],shown=[],page=0,filter=-1;
 const limit=50;
 const esc=t=>String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function warn(t='') {
-  $('message').textContent=t;
-  $('message').hidden=!t;
+let warning=null;
+const loading=[false,false];
+function warn(key='',params={}) {
+  warning=key?{key,params}:null;
+  renderWarning();
+}
+function renderWarning(){
+  const values={...warning?.params};
+  if(values.fields)values.fields=listText(values.fields);
+  if(values.side!=null)values.side=side(values.side);
+  if(values.error)values.error=t(values.error);
+  $('message').textContent=warning?t(warning.key,values):'';
+  $('message').hidden=!warning;
 }
 function invalidate() {
   $('result').hidden=true;$('empty').hidden=false;
@@ -537,7 +647,7 @@ function invalidate() {
 }
 function toggleMap(on){
   $('maps').hidden=!on;
-  $('mapping').textContent=on?'收起列设置':'调整列对应关系';
+  $('mapping').textContent=t(on?'hideMap':'map');
   $('mapping').setAttribute('aria-expanded',String(on));
 }
 function fill(select,options,index) {
@@ -546,34 +656,41 @@ function fill(select,options,index) {
 }
 function form(i){
   const s=slots[i],key=parts[i], panel=$(key+'Map');
-  panel.innerHTML='<b>'+names[i]+'</b>';
-  if(!s){panel.innerHTML+='<p>请先导入文件</p>';return}
+  panel.innerHTML='<b>'+side(i)+'</b>';
+  if(!s){panel.innerHTML+='<p>'+t('importFirst')+'</p>';return}
   const selector=(text,options,value,cb)=>{
     const label=document.createElement('label'), select=document.createElement('select');
     label.textContent=text;label.append(select);panel.append(label);
     fill(select,options,value);
     select.onchange=()=>{invalidate(); cb(Number(select.value));renderSource(i)};
   };
-  selector('表头行',s.rows.slice(0,50).map((r,j)=>[j,'第 '+r.line+' 行 · '+r.cells.join(' / ').slice(0,80)]),s.start,j=>{
+  selector(t('header'),s.rows.slice(0,50).map((r,j)=>[j,t('row',{n:r.line})+' · '+r.cells.join(' / ').slice(0,80)]),s.start,j=>{
     s.start=j;s.cols=Quote.columns(s.rows[j].cells);form(i);
   });
   const header=s.rows[s.start].cells;
-  const options=[[-1,'未选择'],...Array.from(header,(v,j)=>[j,Book.colName(j)+' · '+(String(v??'').trim().slice(0,80)||'未命名')])];
-  for (const [k,label] of Object.entries(labels)) selector(label,options,s.cols[k],j=>s.cols[k]=j);
+  const options=[[-1,t('unset')],...Array.from(header,(v,j)=>[j,Book.colName(j)+' · '+(String(v??'').trim().slice(0,80)||t('unnamed'))])];
+  for (const k of fields) selector(t(k)+(['id','price'].includes(k)?' *':''),options,s.cols[k],j=>s.cols[k]=j);
 }
 function renderSource(i){
   const s=slots[i],id=parts[i];
-  $(id+'Name').textContent=s?s.name:'点击选择或拖入文件';
-  $(id+'Pick').textContent=s?'更换文件':'选择文件';
+  $(id+'Title').textContent=side(i);
+  $(id+'Name').textContent=s?s.name:t(loading[i]?'loading':'choose');
+  $(id+'Name').title=$(id+'Name').textContent;
+  $(id+'Pick').textContent=t(s?'replace':'pick');
+  $(id+'Pick').setAttribute('aria-label',$(id+'Pick').textContent+' · '+side(i));
   const info=$(id+'Info');info.replaceChildren();
-  if(!s){info.textContent='Excel (.xlsx) / CSV / TSV · 最大 12 MB';return}
+  if(!s){info.textContent=t('format');return}
   const sel=document.createElement('select');
   fill(sel,s.book.names.map((n,j)=>[j,n]),s.sheetIndex);
-  sel.setAttribute('aria-label',names[i]+'工作表');
+  sel.setAttribute('aria-label',side(i)+' · '+t('sheet'));
   sel.onchange=()=>load(i,s.name,s.book,Number(sel.value),s.demo);
   if(s.book.names.length>1)info.append(sel);
   const x=document.createElement('span'),h=s.rows[s.start].cells;
-  x.textContent=(s.rows.length-s.start-1)+' 行  ·  货号 '+(h[s.cols.id]||'未选择')+'  /  单价 '+(h[s.cols.price]||'未选择');
+  const heading=k=>{
+    const col=s.cols[k], label=String(h[col]??'').trim()||t('unnamed');
+    return col<0?t(k)+' · '+t('unset'):'['+Book.colName(col)+'] '+label;
+  };
+  x.textContent=t('summary',{n:fmt(s.rows.length-s.start-1),id:heading('id'),price:heading('price')});
   x.title=x.textContent;info.append(x);
 }
 function refresh(){
@@ -581,7 +698,7 @@ function refresh(){
 }
 for(const [i,id] of parts.entries()){
   const card=$(id);
-  card.innerHTML='<div class="row"><div class="box"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg></div><div class="body"><small>'+names[i]+'</small><strong id="'+id+'Name"></strong></div><button class="pick" id="'+id+'Pick" aria-label="选择'+names[i]+'"></button></div><div class="summary" id="'+id+'Info"></div><input type="file" accept=".xlsx,.csv,.tsv" hidden>';
+  card.innerHTML='<div class="row"><div class="box"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/></svg></div><div class="body"><small id="'+id+'Title"></small><strong dir="auto" id="'+id+'Name"></strong></div><button class="pick" id="'+id+'Pick"></button></div><div class="summary" id="'+id+'Info"></div><input type="file" accept=".xlsx,.csv,.tsv" hidden>';
   const input=card.querySelector('input');
   $(id+'Pick').onclick=()=>input.click();
   $(id+'Name').onclick=()=>input.click();
@@ -591,7 +708,7 @@ for(const [i,id] of parts.entries()){
   card.ondrop=e=>{
     e.preventDefault();card.classList.remove('drag');
     if(e.dataTransfer.files.length===1) readFile(i,e.dataTransfer.files[0]);
-    else warn('每个区域请只放一个文件。');
+    else warn('oneFile');
   };
 }
 function readFile(i,f) {
@@ -600,8 +717,7 @@ function readFile(i,f) {
 }
 async function load(i,name,bookPromise,sheetIndex,demo) {
   const version=++versions[i];
-  invalidate();slots[i]=null;renderSource(i);form(i);
-  $(parts[i]+'Name').textContent='正在读取…';
+  invalidate();loading[i]=true;slots[i]=null;renderSource(i);form(i);
   try{
     const book=await bookPromise;
     const rows=await book.sheet(sheetIndex);
@@ -611,52 +727,54 @@ async function load(i,name,bookPromise,sheetIndex,demo) {
     const start=Quote.detect(rows),cols=Quote.columns(rows[start].cells);
     slots[i]={name,book,rows,sheetIndex,cols,start,demo};
     if(cols.id<0||cols.price<0||start===rows.length-1){
-      toggleMap(true);warn('请检查工作表、表头行和货号、单价列。');
+      toggleMap(true);warn('checkMap');
     }
   }catch(e){
     if(version!==versions[i])return;
-    warn('无法导入'+names[i]+'。'+e.message);
+    warn('importError',{side:i,error:e.message});
   }
-  renderSource(i);form(i);
+  loading[i]=false;renderSource(i);form(i);
 }
 function reset(demo){
   invalidate();toggleMap(false);$('mode').value='id';
   for(let i=0;i<2;i++){
-    versions[i]++;
+    versions[i]++;loading[i]=false;
     if(!demo){slots[i]=null;continue}
-    const rows=samples[i].map((cells,j)=>({cells,line:j+1}));
-    slots[i]={name:'示例 · 咖啡器具 '+(i?'12':'11')+' 月.xlsx',rows,start:0,cols:Quote.columns(rows[0].cells),
-      book:{names:['报价']},sheetIndex:0,demo:true};
+    const data=demoData(i);
+    slots[i]={...data,start:0,cols:Quote.columns(data.rows[0].cells)};
   }
   refresh();if(demo)run();
 }
 function run(){
   invalidate();
-  if(slots.some(s=>!s))return warn('请分别导入原报价和新报价。');
-  if(slots.some(s=>s.rows.length<=s.start+1))return warn('表头后没有数据，请更换工作表或表头行。');
+  if(slots.some(s=>!s))return warn('needFiles');
+  if(slots.some(s=>s.rows.length<=s.start+1))return warn('noData');
   try {
     const [a,b]=slots;
     results=Quote.compare(a,b,$('mode').value==='spec');
-    if(!results.length)throw Error('未找到报价记录。');
+    if(!results.length)throw Error('noPrices');
     $('demo').hidden=!a.demo;
     const mismatched=['spec','unit','currency'].filter(k=>(a.cols[k]>=0)!==(b.cols[k]>=0));
-    if(mismatched.length) warn('只有一侧选择了'+mismatched.map(k=>labels[k]).join('、')+'，请确认口径一致。');
-    if(results.every(r=>r.kind===2||r.kind===3||r.kind===4))warn('没有可直接比较的同货号记录，请检查列对应关系、规格与前导零。');
-    $('total').textContent='共 '+results.length.toLocaleString()+' 条';
+    if(mismatched.length) warn('partial',{fields:mismatched});
+    if(results.every(r=>r.kind===2||r.kind===3||r.kind===4))warn('noPairs');
     $('result').hidden=false;$('empty').hidden=true;
     $('query').value='';$('order').value='status';filter=-1;
-    const counts=Quote.kinds.map(()=>0);
-    results.forEach(r=>counts[r.kind]++);
-    $('stats').innerHTML=Quote.kinds.map((k,i)=>'<button class="s'+i+'"><span><i></i>'+k+'</span><strong>'+counts[i].toLocaleString()+'</strong></button>').join('');
-    Array.from($('stats').children).forEach((b,i)=>b.onclick=()=>{filter=filter===i?-1:i;applyFilter()});
+    renderStats();
     applyFilter();
   }catch(e){toggleMap(true);warn(e.message)}
 }
-function applyFilter(){
+function renderStats(){
+    $('total').textContent=t('total',{n:fmt(results.length)});
+    const counts=Quote.kinds.map(()=>0);
+    results.forEach(r=>counts[r.kind]++);
+    $('stats').innerHTML=Quote.kinds.map((k,i)=>'<button class="s'+i+'"><span><i></i>'+esc(t(k))+'</span><strong>'+fmt(counts[i])+'</strong></button>').join('');
+    Array.from($('stats').children).forEach((b,i)=>b.onclick=()=>{filter=filter===i?-1:i;applyFilter()});
+}
+function applyFilter(keepPage=false){
   const q=$('query').value.trim().toLowerCase(),order=$('order').value;
   shown=results.filter(r=>(filter===-1||(filter===-2?r.kind!==5:r.kind===filter)) &&
-    (!q || [r.id,r.name,r.spec,r.reason].join(' ').toLowerCase().includes(q)));
-  if(order==='code')shown.sort((a,b)=>a.id.localeCompare(b.id,'zh-CN',{numeric:true}));
+    (!q || [r.id,r.name,r.spec,reasonText(r.reason)].join(' ').toLowerCase().includes(q)));
+  if(order==='code')shown.sort((a,b)=>a.id.localeCompare(b.id,lang,{numeric:true}));
   if(order==='rise'||order==='drop')shown.sort((a,b)=>{
     if(a.d==null||!a.p)return b.d==null||!b.p?0:1;
     if(b.d==null||!b.p)return -1;
@@ -666,7 +784,9 @@ function applyFilter(){
     const active=(i<6?i:i===6?-1:-2)===filter;
     b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
   }
-  $('export').disabled=!shown.length;page=0;paint();
+  $('export').disabled=!shown.length;
+  page=keepPage===true?Math.max(0,Math.min(page,Math.ceil(shown.length/limit)-1)):0;
+  paint();
 }
 function display(item) {
   if (!item) return '—';
@@ -675,31 +795,34 @@ function display(item) {
 function paint(){
   const start=page*limit,end=Math.min(shown.length,start+limit);
   $('list').innerHTML=shown.slice(start,end).map(r=>{
-    const fields=['<span class="pill">'+icons[r.kind]+' '+Quote.kinds[r.kind]+'</span>',esc(r.id||'—'),
-      esc(r.name||'—')+'<small>'+esc([r.spec,r.unit,r.currency].filter(Boolean).join(' · '))+'</small>',
+    const fields=['<span class="pill">'+icons[r.kind]+' '+esc(t(Quote.kinds[r.kind]))+'</span>',esc(r.id||'—'),
+      '<bdi>'+esc(r.name||'—')+'</bdi><small>'+[r.spec,r.unit,r.currency].filter(Boolean)
+        .map(v=>'<bdi dir="'+(/^\d+[.,\d]* [a-z]+$/i.test(v)?'ltr':'auto')+'">'+esc(v)+'</bdi>').join(' · ')+'</small>',
       esc(display(r.old)),esc(display(r.new)),(r.d>0n?'+':'')+Quote.number(r.d),r.rate,
-      (r.old?.line||'—')+' → '+(r.new?.line||'—'),esc(r.reason||'—')];
+      rtl()?(r.new?.line||'—')+' ← '+(r.old?.line||'—'):(r.old?.line||'—')+' → '+(r.new?.line||'—'),
+      esc(reasonText(r.reason)||'—')];
     return '<tr class="s'+r.kind+'">'+fields.map(f=>'<td>'+f+'</td>').join('')+'</tr>';
-  }).join('')||'<tr><td colspan="9">没有符合条件的记录</td></tr>';
+  }).join('')||'<tr><td colspan="9">'+esc(t('noMatches'))+'</td></tr>';
   $('list').closest('.scroll').scrollTop=0;
   $('prev').disabled=page===0;$('next').disabled=end>=shown.length;
-  $('caption').textContent=shown.length?(start+1)+'–'+end+' / '+shown.length+' 条':'0 条';
-  $('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(shown.length/limit));
+  $('caption').textContent=shown.length?fmt(start+1)+'–'+fmt(end)+' / '+fmt(shown.length):fmt(0);
+  $('page').textContent=fmt(page+1)+' / '+fmt(Math.max(1,Math.ceil(shown.length/limit)));
 }
-function save(rows,title,name){
+function save(rows,title,name,report=false){
   try{
-    const url=URL.createObjectURL(Book.workbook(rows,title));
+    const url=URL.createObjectURL(Book.workbook(rows,title,{report,rtl:rtl()}));
     const link=document.createElement('a');
     link.href=url;link.download=name+'.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-  }catch(e){warn('导出失败。'+e.message)}
+  }catch(e){warn('exportError',{error:e.message})}
 }
 $('export').onclick=()=>{
   const asNumber=v=>v==null?null:Number(Quote.number(v));
-  const heading=['状态','货号','品名','规格','计价单位','币种','原单价','新单价','差额','涨跌幅','原行号','新行号','说明','原单价文本','新单价文本','原工作表','新工作表'];
+  const heading=['status','id','name','spec','unit','currency','oldPrice','newPrice','delta','rate',
+    'oldLine','newLine','note','oldRaw','newRaw','oldSheet','newSheet'].map(k=>t(k));
   const sheets=slots.map(s=>s.book.names[s.sheetIndex]);
-  const rows=shown.map(r=>[Quote.kinds[r.kind],r.id,r.name,r.spec,r.unit,r.currency,
-    asNumber(r.p),asNumber(r.q),asNumber(r.d),r.rate,r.old?.line,r.new?.line,r.reason,r.old?.raw,r.new?.raw,...sheets]);
-  save([heading,...rows],'比对结果','报价对比-'+shown.length+'条');
+  const rows=shown.map(r=>[t(Quote.kinds[r.kind]),r.id,r.name,r.spec,r.unit,r.currency,
+    asNumber(r.p),asNumber(r.q),asNumber(r.d),r.rate,r.old?.line,r.new?.line,reasonText(r.reason),r.old?.raw,r.new?.raw,...sheets]);
+  save([heading,...rows],t('results'),t('title')+'-'+shown.length,true);
 };
 $('all').onclick=()=>{filter=-1;applyFilter()};
 $('only').onclick=()=>{filter=-2;applyFilter()};
@@ -708,12 +831,42 @@ $('prev').onclick=()=>{page--;paint()};$('next').onclick=()=>{page++;paint()};
 $('mapping').onclick=()=>toggleMap($('maps').hidden);
 $('mode').onchange=()=>{invalidate();if($('mode').value==='spec')toggleMap(true)};
 $('sample').onclick=()=>reset(true);$('clear').onclick=()=>reset(false);
-$('swap').onclick=()=>{versions[0]++;versions[1]++;slots.reverse();invalidate();refresh();if(slots.every(Boolean))run()};
+$('swap').onclick=()=>{versions[0]++;versions[1]++;loading.fill(false);slots.reverse();invalidate();refresh();if(slots.every(Boolean))run()};
 $('run').onclick=run;
 $('help').onclick=$('examples').onclick=()=>$('guide').showModal();
 $('close').onclick=()=>$('guide').close();
-$('oldExample').onclick=()=>save(samples[0],'原报价','原报价样表');
-$('newExample').onclick=()=>save(samples[1],'新报价','新报价样表');
+$('oldExample').onclick=()=>save(samples()[0],side(0),t('oldSample'));
+$('newExample').onclick=()=>save(samples()[1],side(1),t('newSample'));
+
+function translatePage(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=rtl()?'rtl':'ltr';
+  document.title='Quote Diff · '+t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  const attrs={language:'language',swap:'swap',stats:'filterStatus',query:'search',order:'sort'};
+  for(const [id,key] of Object.entries(attrs))$(id).setAttribute('aria-label',t(key));
+  $('swap').title=t('swap');
+  $('query').placeholder=t('search');
+  toggleMap(!$('maps').hidden);
+}
+fill($('language'),Object.entries(I18n.names),lang);
+for(const option of $('language').options) option.lang=option.value;
+$('language').onchange=()=>{
+  lang=$('language').value;
+  I18n.remember(lang);
+  words=locales[lang];
+  translatePage();
+  // Only the built-in example has translated cells. Imported data is immutable.
+  for(const s of slots)if(s?.demo)Object.assign(s,demoData(s.sampleIndex));
+  refresh();
+  renderWarning();
+  if(!$('result').hidden){
+    if(slots.every(s=>s?.demo))results=Quote.compare(...slots,$('mode').value==='spec');
+    renderStats();
+    applyFilter(true);
+  }
+};
+translatePage();
 reset(true);
 
 </script>

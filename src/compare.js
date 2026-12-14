@@ -1,6 +1,6 @@
 /* Quote Diff · price comparisons use exact millionths, never rounded input. */
 const Quote = (() => {
-  const kinds = ['涨价','降价','新增','缺失','待核对','持平'];
+  const kinds = ['rise','drop','added','missing','review','unchanged'];
   const fields = {
     id: ['货号','商品编号','商品编码','产品编号','产品编码','物料编码','物料号','货品编号','商品货号','编码','SKU','SKU编码','Item ID','Item No','Item Code','Product ID','Code','ID'],
     price: ['单价','报价','新单价','原单价','含税单价','未税单价','价格','采购价','采购单价','供货价','Unit Price','Price','Cost'],
@@ -11,12 +11,16 @@ const Quote = (() => {
   };
   const clean = v => String(v ?? '').trim();
   const header = v => clean(v).normalize('NFKC').toLowerCase().replace(/\([^()]*\)|[\s_.:*-]/g,'');
+  const aliases=Object.fromEntries(Object.entries(fields).map(([key,names])=>[key,new Set(names.map(header))]));
+  // Recognize imported headers independently of the interface language.
+  function registerHeaders(pack) {
+    for(const key of Object.keys(fields)) {
+      for(const name of [pack[key],...(pack.aliases[key]??[])]) aliases[key].add(header(name));
+    }
+  }
   function columns(row) {
     const names = Array.from(row,header);
-    return Object.fromEntries(Object.entries(fields).map(([k,alts]) => {
-      const valid = alts.map(header);
-      return [k,names.findIndex(n=>valid.includes(n))];
-    }));
+    return Object.fromEntries(Object.entries(aliases).map(([k,valid])=>[k,names.findIndex(n=>valid.has(n))]));
   }
   function detect(rows) {
     const candidates = rows.slice(0,50).map((r,i)=>{
@@ -58,17 +62,17 @@ const Quote = (() => {
       const {rows,cols,start}=source;
       const active=Object.values(cols).filter(v=>v>=0);
       if (!(cols.id>=0 && cols.price>=0) || new Set(active).size!==active.length)
-        throw Error('请选择货号和单价，并确保每个字段对应不同的列。');
-      if (withSpec && !(cols.spec>=0)) throw Error('按规格匹配时，两张表都需要选择规格列。');
+        throw Error('mappingError');
+      if (withSpec && !(cols.spec>=0)) throw Error('specError');
       for (const row of rows.slice(start+1)) {
         const get=k=>clean(row.cells[cols[k]]);
         if (!row.cells.some(clean)) continue;
         const item={line:row.line,id:get('id'),name:get('name'),spec:get('spec'),unit:get('unit'),
           raw:get('price'),price:money(get('price')),currency:unitCode(get('currency'))};
-        const note = row.errors?.filter(e=>active.includes(e.col)).map(e=>e.message).join('、');
+        const issues = row.errors?.filter(e=>active.includes(e.col)).map(e=>e.message);
         const p=item.price;
-        item.problem = note || (!item.id?'缺少货号':withSpec&&!item.spec?'缺少规格':!p?'单价为空或格式异常':
-          p.currency&&item.currency&&item.currency!==p.currency?'单价符号与币种不一致':'');
+        item.problem = issues?.length ? [...new Set(issues)] : (!item.id?'noId':withSpec&&!item.spec?'noSpec':!p?'invalidPrice':
+          p.currency&&item.currency&&item.currency!==p.currency?'symbolConflict':'');
         item.currency ||= p?.currency || '';
         const key=(!item.id || withSpec&&!item.spec) ? Symbol() : JSON.stringify([item.id,withSpec?item.spec:'']);
         if (!groups.has(key)) groups.set(key,[[],[]]);
@@ -79,20 +83,20 @@ const Quote = (() => {
       const p=x?.price?.n,q=y?.price?.n;
       reason ||= x?.problem || y?.problem || '';
       if (x && y && !reason) {
-        if (x.currency && y.currency && x.currency!==y.currency) reason='币种不同';
-        else if (x.unit && y.unit && x.unit!==y.unit) reason='计价单位不同';
-        else if (x.spec && y.spec && x.spec!==y.spec) reason='规格不同';
-        else if (['unit','currency','spec'].some(k=>a.cols[k]>=0&&b.cols[k]>=0&&!!x[k]!==!!y[k])) reason='单位、币种或规格缺项';
+        if (x.currency && y.currency && x.currency!==y.currency) reason='currencyConflict';
+        else if (x.unit && y.unit && x.unit!==y.unit) reason='unitConflict';
+        else if (x.spec && y.spec && x.spec!==y.spec) reason='variantConflict';
+        else if (['unit','currency','spec'].some(k=>a.cols[k]>=0&&b.cols[k]>=0&&!!x[k]!==!!y[k])) reason='incomplete';
       }
       const d=!reason && x && y?q-p:null;
       const kind=reason?4:!x?2:!y?3:d>0n?0:d<0n?1:5;
       const pair=k=>x?.[k]&&y?.[k]&&x[k]!==y[k]?x[k]+' → '+y[k]:y?.[k]||x?.[k]||'';
       out.push({kind,id:pair('id'),name:pair('name'),spec:pair('spec'),unit:pair('unit'),currency:pair('currency'),
-        old:x,new:y,p,q,d,rate:percent(d,p),reason:reason || (d!=null&&!p?'原价为零，未计算涨跌幅':'')});
+        old:x,new:y,p,q,d,rate:percent(d,p),reason:reason || (d!=null&&!p?'zeroPrice':'')});
     }
     for (const [xs,ys] of groups.values()) {
       if (xs.length>1 || ys.length>1) {
-        const reason='重复匹配项（旧 '+xs.length+' 行，新 '+ys.length+' 行）';
+        const reason={key:'duplicate',old:xs.length,new:ys.length};
         for (const x of xs) emit(x,null,reason);
         for (const y of ys) emit(null,y,reason);
       } else emit(xs[0],ys[0]);
@@ -102,7 +106,7 @@ const Quote = (() => {
 
   function parseCSV(text) {
     text=text.replace(/^\uFEFF/,'');
-    if (text.includes('\0')) throw Error('请使用 UTF-8 或 GB18030 编码的 CSV 文件。');
+    if (text.includes('\0')) throw Error('encoding');
     // A title may occupy line one. Prefer the delimiter with a consistent
     // column count across lines, ignoring quoted fields (including newlines).
     const sample=text.slice(0,32768).replace(/"(?:[^"]|"")*"/g,'').split(/\r\n?|\n/,50);
@@ -122,7 +126,7 @@ const Quote = (() => {
     const rows=[];
     let cells=[],v='',quoted=false,line=1,begin=1,total=0;
     function field() {
-      if (++total>400000 || cells.length>=512) throw Error('数据量过大，请先拆分表格。');
+      if (++total>400000 || cells.length>=512) throw Error('tooManyCells');
       cells.push(v);v='';
     }
     for (let i=0;i<text.length;i++) {
@@ -139,10 +143,10 @@ const Quote = (() => {
         cells=[];begin=++line;
       } else v+=c;
     }
-    if (quoted) throw Error('CSV 引号未闭合，请检查文件。');
+    if (quoted) throw Error('unclosedQuote');
     field();if(cells.some(clean))rows.push({cells,line:begin});
     return rows;
   }
-  return {kinds,columns,detect,compare,number,percent,money,parseCSV};
+  return {kinds,registerHeaders,columns,detect,compare,number,percent,money,parseCSV};
 })();
 if (typeof module!=='undefined') module.exports=Quote;

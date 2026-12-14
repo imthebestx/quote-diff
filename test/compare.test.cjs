@@ -10,19 +10,19 @@ const statuses=rows=>rows.map(r=>q.kinds[r.kind]);
 
 test('a reorder plus an insertion and deletion do not shift comparisons',()=>{
   const r=diff([['01',10],['02',20],['03',0]],[['03',2],['1',1],['01',8]]);
-  assert.deepEqual(statuses(r),['涨价','降价','新增','缺失']);
+  assert.deepEqual(statuses(r),['rise','drop','added','missing']);
   assert.equal(r[0].rate,'—');
   assert.equal(r[1].rate,'-20.00%');
   assert.equal(r[1].new.line,4);
 });
 test('duplicate keys are never guessed, even when prices are equal',()=>{
   const a=[['A',0,'大'],['A',0,'小']],b=[['A',0,'小']];
-  assert.deepEqual(statuses(diff(a,b)),Array(3).fill('待核对'));
-  assert.deepEqual(statuses(diff(a,b,true)),['缺失','持平']);
-  assert.deepEqual(statuses(diff([['A',0]],b,true)),['新增','待核对']);
+  assert.deepEqual(statuses(diff(a,b)),Array(3).fill('review'));
+  assert.deepEqual(statuses(diff(a,b,true)),['missing','unchanged']);
+  assert.deepEqual(statuses(diff([['A',0]],b,true)),['added','review']);
 });
 test('empty keys and invalid prices require review',()=>{
-  assert.deepEqual(statuses(diff([['',45],['a','面议']],[['b',''],['a',8]])),Array(3).fill('待核对'));
+  assert.deepEqual(statuses(diff([['',45],['a','面议']],[['b',''],['a',8]])),Array(3).fill('review'));
 });
 test('uses exact decimal arithmetic',()=>{
   assert.equal(diff([['x','0.1']],[['x','0.3']])[0].d,200000n);
@@ -34,7 +34,7 @@ test('uses exact decimal arithmetic',()=>{
 test('conflicting currencies, units and specifications are not price changes',()=>{
   const pairs=[['A','¥10'],['B',6,'A','盒'],['C',1,'100克'],['D',5,'','','CNY']];
   const next=[['A','$10'],['B',7,'A','袋'],['C',1,'200克'],['D',5,'','','USD']];
-  assert.deepEqual(statuses(diff(pairs,next)),Array(4).fill('待核对'));
+  assert.deepEqual(statuses(diff(pairs,next)),Array(4).fill('review'));
 });
 test('CSV handles BOM, multiline quoted text and escapes',()=>{
   const rows=q.parseCSV('\uFEFF品名,货号,单价\r\n"纸巾,\n""柔软""",001,8\r\n纸,002,9');
@@ -53,5 +53,5 @@ test('a thousand prices produce one addition and two changes',()=>{
   b[119][1]+=120;b[699][1]-=50;b.splice(500,0,['N0001',2707]);
   const result=diff(a,b);
   assert.equal(result.length,1001);
-  assert.deepEqual(statuses(result.filter(r=>r.kind!==5)),['涨价','降价','新增']);
+  assert.deepEqual(statuses(result.filter(r=>r.kind!==5)),['rise','drop','added']);
 });
