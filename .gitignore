@@ -1,0 +1,11 @@
+# Keep customer price lists and local exports out of the repository
+*.xls*
+*.csv
+*.tsv
+*.ods
+*.zip
+*.log
+.env*
+node_modules/
+.DS_Store
+Thumbs.db

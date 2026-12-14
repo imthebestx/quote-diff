@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Quote Diff · 报价对比</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><div class="frame row">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#076553"/><path d="M7 12h17l-5-5m6 13H8l5 5" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Quote Diff</div>
+  <span class="tag hideSmall">离线版 1.0</span>
+  <span class="local"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 9 8-3 8-9V6ZM8 12l3 3 5-6"/></svg>文件仅在本机处理</span>
+  <button id="help" class="plain">使用说明</button>
+</div></header>
+<main class="frame">
+  <div class="row intro"><div><h1>报价对比</h1><p>按货号匹配两期报价，表格换了顺序也能对上。</p></div>
+    <div class="row tools"><button id="sample">载入示例</button><button id="clear">清空</button></div>
+  </div>
+  <div id="sources">
+    <section id="a" class="source"></section>
+    <button id="swap" aria-label="交换新旧报价" title="交换新旧报价"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+    <section id="b" class="source"></section>
+  </div>
+  <div class="row config">
+    <label>匹配方式 <select id="mode"><option value="id">按货号</option><option value="spec">货号 + 规格</option></select></label>
+    <button id="mapping" class="plain" aria-expanded="false">调整列对应关系</button>
+    <button id="run" class="primary">开始对比 <span aria-hidden="true">→</span></button>
+  </div>
+  <section id="maps" hidden><div id="aMap"></div><div id="bMap"></div></section>
+  <p id="message" role="status" hidden></p>
+  <section id="result" hidden>
+    <div class="row resultHead"><h2>对比结果</h2><span id="demo" class="tag">示例数据</span><small id="total"></small>
+    <button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 Excel</button></div>
+    <div id="stats" aria-label="按状态筛选"></div>
+    <section class="sheet">
+      <div class="row search"><button id="all" class="plain">全部</button><button id="only" class="plain">仅看差异</button>
+        <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="搜索结果" placeholder="搜索货号、品名、规格"></label>
+        <select id="order" aria-label="排序"><option value="status">按状态排序</option><option value="rise">涨幅优先</option><option value="drop">降幅优先</option><option value="code">按货号排序</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>状态</th><th>货号</th><th>品名 / 规格</th><th>原单价</th><th>新单价</th><th>差额</th><th>涨跌幅</th><th>原行 → 新行</th><th>说明</th></tr></thead><tbody id="list"></tbody></table></div>
+      <div class="row pages"><small id="caption"></small><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div>
+    </section>
+    <p class="fine">金额沿用表内计价口径。缺失表示新表中未匹配到该项，待核对按原始行保留。导出范围跟随当前筛选，包含所有页。</p>
+  </section>
+  <div id="empty" hidden>请导入原报价和新报价。也可以先载入示例，或下载两份样表自行修改。<br><button id="examples">下载两份样表</button></div>
+</main>
+<footer class="frame row"><span>Quote Diff · MIT License</span><span>离线可用 · 不存储报价记录</span></footer>
+<dialog id="guide">
+  <div class="row"><h2>使用说明</h2><button id="close">关闭</button></div>
+  <ol><li>两侧分别选择 .xlsx、.csv 或 .tsv 文件。也可把文件拖到对应区域。每个文件最大 12 MB，建议使用新版 Chrome 或 Edge。</li>
+  <li>选择工作表，检查表头行、货号和单价。可选配品名、规格、单位、币种。每次比对一个工作表，包含隐藏行。</li>
+  <li>默认按货号精确匹配，忽略首尾空格，保留大小写和前导零。一货多规格请选择“货号 + 规格”。重复项、空货号和不确定价格都要人工核对。</li>
+  <li>请先统一计价单位、币种和含税口径。只比较非负单价，最多 9 位整数、6 位小数。¥ 和元按人民币、$ 按美元识别。币种建议单独设列，单元格样式中的符号不会用于换汇。公式请先粘贴为值。</li>
+  <li>点击状态卡片可以筛选，再点一次取消。导出的是筛选后的全部页，包含原文件行号。原价为零时不计算百分比。</li></ol>
+  <p>无需联网、无需安装。刷新页面即清空已选文件。示例数据均为虚构。</p>
+  <div class="row"><button id="oldExample">下载原报价样表</button><button id="newExample">下载新报价样表</button></div>
+</dialog>
+<script>
+/* ENGINE */
+</script>
+</body></html>
